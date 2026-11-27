@@ -16,6 +16,7 @@ import com.simibubi.create.content.fluids.VirtualFluid;
 import com.simibubi.create.content.fluids.potion.PotionFluid;
 import com.simibubi.create.content.fluids.potion.PotionFluid.BottleType;
 import com.simibubi.create.content.fluids.potion.PotionFluidHandler;
+import com.simibubi.create.foundation.fluid.CreateFluidRenderHandler;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.utility.Iterate;
 import com.simibubi.create.foundation.utility.NBTHelper;
@@ -25,6 +26,7 @@ import com.tterrag.registrate.util.entry.FluidEntry;
 import io.github.fabricators_of_create.porting_lib_ufo.event.common.FluidPlaceBlockCallback;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRenderHandler;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -135,12 +137,28 @@ public class AllFluids {
 
 	@Environment(EnvType.CLIENT)
 	public static void initRendering() {
-		// FluidRenderHandler has sane defaults and is handled by registrate
+		// Registrate installs a default renderer while the fluid is registered. Replace it with Create's own
+		// handler so a separately installed registrate-fabric (which does not have the lazy-sprite fix) cannot
+		// leave Moonlight reading null sprites during registry loading.
+		registerDefaultHandler(POTION, "potion");
+		registerDefaultHandler(TEA, "tea");
+		registerDefaultHandler(HONEY, "honey");
+		registerDefaultHandler(CHOCOLATE, "chocolate");
+
 		// potion is the only fluid with custom variant rendering
 		PotionFluidVariantRenderHandler handler = new PotionFluidVariantRenderHandler();
 		PotionFluid potionFluid = AllFluids.POTION.get();
 		FluidVariantRendering.register(potionFluid.getFlowing(), handler);
 		FluidVariantRendering.register(potionFluid.getSource(), handler);
+	}
+
+	@Environment(EnvType.CLIENT)
+	private static void registerDefaultHandler(FluidEntry<?> fluid, String name) {
+		CreateFluidRenderHandler handler = new CreateFluidRenderHandler(
+				Create.asResource("fluid/" + name + "_still"),
+				Create.asResource("fluid/" + name + "_flow"));
+		FluidRenderHandlerRegistry.INSTANCE.register(fluid.get(), handler);
+		FluidRenderHandlerRegistry.INSTANCE.register(fluid.getSource(), handler);
 	}
 
 	public static void registerFluidInteractions() {
