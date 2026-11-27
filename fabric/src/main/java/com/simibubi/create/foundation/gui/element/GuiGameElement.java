@@ -193,6 +193,14 @@ public class GuiGameElement {
 //				.renderModel(ms.last(), vb, blockState, blockModel, rgb.getRedAsFloat(), rgb.getGreenAsFloat(), rgb.getBlueAsFloat(),
 //					LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 			BakedModel model = blockModel;
+			if (model == null) {
+				// Some model loaders in large packs return no model at all. Rendering the missing
+				// model is much better than crashing the whole screen.
+				model = Minecraft.getInstance().getModelManager().getMissingModel();
+				if (model == null) {
+					return;
+				}
+			}
 			model = DefaultLayerFilteringBakedModel.wrap(model);
 			if (color == -1) {
 				color = this.color;
