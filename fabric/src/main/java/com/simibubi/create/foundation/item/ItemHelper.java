@@ -23,8 +23,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+
+import io.github.fabricators_of_create.porting_lib_ufo.transfer.item.ItemStackHandler;
 
 public class ItemHelper {
 
@@ -311,6 +314,21 @@ public class ItemHelper {
 		} else {
 			return (int) l;
 		}
+	}
+
+	public static void fillItemStackHandler(ItemContainerContents contents, ItemStackHandler inv) {
+		List<ItemStack> itemStacks = contents.stream().toList();
+		for (int i = 0; i < itemStacks.size() && i < inv.getSlotCount(); i++) {
+			inv.setStackInSlot(i, itemStacks.get(i));
+		}
+	}
+
+	public static ItemContainerContents containerContentsFromHandler(ItemStackHandler handler) {
+		List<ItemStack> stacks = new ArrayList<>();
+		for (int i = 0; i < handler.getSlotCount(); i++) {
+			stacks.add(handler.getStackInSlot(i));
+		}
+		return ItemContainerContents.fromItems(stacks);
 	}
 
 //	public static ItemStack findFirstMatch(Storage<ItemVariant> inv, Predicate<ItemStack> test) {

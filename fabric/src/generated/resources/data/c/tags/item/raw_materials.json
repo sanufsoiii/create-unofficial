@@ -2,6 +2,7 @@
   "values": [
     "#c:raw_materials/copper",
     "#c:raw_materials/gold",
-    "#c:raw_materials/iron"
+    "#c:raw_materials/iron",
+    "create:raw_zinc"
   ]
 }

@@ -110,6 +110,23 @@ public class StructureTransform {
 		return applyWithoutOffset(localPos).offset(offset);
 	}
 
+	public Vec3 unapplyWithoutOffset(Vec3 globalVec) {
+		Vec3 vec = globalVec;
+		if (rotationAxis != null)
+			vec = VecHelper.rotateCentered(globalVec, -angle, rotationAxis);
+		if (mirror != null)
+			vec = VecHelper.mirrorCentered(vec, mirror);
+		return vec;
+	}
+
+	public BlockPos unapply(BlockPos globalPos) {
+		return unapplyWithoutOffset(globalPos.subtract(offset));
+	}
+
+	public BlockPos unapplyWithoutOffset(BlockPos globalPos) {
+		return BlockPos.containing(unapplyWithoutOffset(VecHelper.getCenterOf(globalPos)));
+	}
+
 	public void apply(BlockEntity be) {
 		if (be instanceof ITransformableBlockEntity)
 			((ITransformableBlockEntity) be).transform(this);

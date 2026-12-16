@@ -199,9 +199,9 @@ public enum AllPackets {
 	S_TRAIN_PROMPT(TrainPromptPacket.class, TrainPromptPacket::new, PLAY_TO_CLIENT),
 	CONTRAPTION_RELOCATION(ContraptionRelocationPacket.class, ContraptionRelocationPacket::new, PLAY_TO_CLIENT),
 	TRACK_GRAPH_ROLL_CALL(TrackGraphRollCallPacket.class, TrackGraphRollCallPacket::new, PLAY_TO_CLIENT),
-	S_PLACE_EJECTOR(ArmPlacementPacket.ClientBoundRequest.class, ArmPlacementPacket.ClientBoundRequest::new,
+	S_PLACE_ARM(ArmPlacementPacket.ClientBoundRequest.class, ArmPlacementPacket.ClientBoundRequest::new,
 		PLAY_TO_CLIENT),
-	S_PLACE_ARM(EjectorPlacementPacket.ClientBoundRequest.class, EjectorPlacementPacket.ClientBoundRequest::new,
+	S_PLACE_EJECTOR(EjectorPlacementPacket.ClientBoundRequest.class, EjectorPlacementPacket.ClientBoundRequest::new,
 		PLAY_TO_CLIENT),
 	UPDATE_ELEVATOR_FLOORS(ElevatorFloorListPacket.class, ElevatorFloorListPacket::new, PLAY_TO_CLIENT),
 	CONTRAPTION_ACTOR_TOGGLE(ContraptionDisableActorPacket.class, ContraptionDisableActorPacket::new, PLAY_TO_CLIENT),
@@ -209,7 +209,13 @@ public enum AllPackets {
 	SERVER_DEBUG_INFO(ServerDebugInfoPacket.class, ServerDebugInfoPacket::new, PLAY_TO_CLIENT),
 
 	// fabric: extra packet in place of custom entity data serializer
-	CARRIAGE_DATA_UPDATE(CarriageDataUpdatePacket.class, CarriageDataUpdatePacket::new, PLAY_TO_CLIENT)
+	CARRIAGE_DATA_UPDATE(CarriageDataUpdatePacket.class, CarriageDataUpdatePacket::new, PLAY_TO_CLIENT),
+	KNOCKBACK(com.simibubi.create.content.equipment.tool.KnockbackPacket.class, com.simibubi.create.content.equipment.tool.KnockbackPacket::new, PLAY_TO_CLIENT),
+	PACKAGE_DESTROYED(com.simibubi.create.content.logistics.box.PackageDestroyPacket.class, com.simibubi.create.content.logistics.box.PackageDestroyPacket::new, PLAY_TO_CLIENT),
+	CHAIN_CONVEYOR_CONNECT(com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionPacket.class, com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionPacket::new, PLAY_TO_SERVER),
+	CHAIN_CONVEYOR_RIDING(com.simibubi.create.content.kinetics.chainConveyor.ServerboundChainConveyorRidingPacket.class, com.simibubi.create.content.kinetics.chainConveyor.ServerboundChainConveyorRidingPacket::new, PLAY_TO_SERVER),
+	CHAIN_PACKAGE_INTERACTION(com.simibubi.create.content.kinetics.chainConveyor.ChainPackageInteractionPacket.class, com.simibubi.create.content.kinetics.chainConveyor.ChainPackageInteractionPacket::new, PLAY_TO_SERVER),
+	CLIENTBOUND_CHAIN_CONVEYOR(com.simibubi.create.content.kinetics.chainConveyor.ClientboundChainConveyorRidingPacket.class, com.simibubi.create.content.kinetics.chainConveyor.ClientboundChainConveyorRidingPacket::new, PLAY_TO_CLIENT)
 	;
 
 	public static final ResourceLocation CHANNEL_NAME = Create.asResource("main");

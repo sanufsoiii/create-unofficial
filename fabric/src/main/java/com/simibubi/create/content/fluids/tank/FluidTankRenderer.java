@@ -80,32 +80,36 @@ public class FluidTankRenderer extends SafeBlockEntityRenderer<FluidTankBlockEnt
 	protected void renderAsBoiler(FluidTankBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
 		int light, int overlay) {
 		BlockState blockState = be.getBlockState();
-		VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+		VertexConsumer vb = buffer.getBuffer(RenderType.cutout());
 		ms.pushPose();
 		TransformStack msr = TransformStack.cast(ms);
 		msr.translate(be.width / 2f, 0.5, be.width / 2f);
 
-		float dialPivot = 5.75f / 16;
+		float dialPivotY = 0.375F;
+		float dialPivotZ = 0.5F;
 		float progress = be.boiler.gauge.getValue(partialTicks);
 
 		for (Direction d : Iterate.horizontalDirections) {
-			ms.pushPose();
-			CachedBufferer.partial(AllPartialModels.BOILER_GAUGE, blockState)
-				.rotateY(d.toYRot())
-				.unCentre()
-				.translate(be.width / 2f - 6 / 16f, 0, 0)
-				.light(light)
-				.renderInto(ms, vb);
-			CachedBufferer.partial(AllPartialModels.BOILER_GAUGE_DIAL, blockState)
-				.rotateY(d.toYRot())
-				.unCentre()
-				.translate(be.width / 2f - 6 / 16f, 0, 0)
-				.translate(0, dialPivot, dialPivot)
-				.rotateX(-90 * progress)
-				.translate(0, -dialPivot, -dialPivot)
-				.light(light)
-				.renderInto(ms, vb);
-			ms.popPose();
+			if (!be.boiler.occludedDirections[d.get2DDataValue()]) {
+				ms.pushPose();
+				float yRot = -d.toYRot() - 90.0F;
+				CachedBufferer.partial(AllPartialModels.BOILER_GAUGE, blockState)
+					.rotateY(yRot)
+					.unCentre()
+					.translate(be.width / 2f - 6 / 16f, 0, 0)
+					.light(light)
+					.renderInto(ms, vb);
+				CachedBufferer.partial(AllPartialModels.BOILER_GAUGE_DIAL, blockState)
+					.rotateY(yRot)
+					.unCentre()
+					.translate(be.width / 2f - 6 / 16f, 0, 0)
+					.translate(0, dialPivotY, dialPivotZ)
+					.rotateX(-145.0F * progress + 90.0F)
+					.translate(0, -dialPivotY, -dialPivotZ)
+					.light(light)
+					.renderInto(ms, vb);
+				ms.popPose();
+			}
 		}
 
 		ms.popPose();

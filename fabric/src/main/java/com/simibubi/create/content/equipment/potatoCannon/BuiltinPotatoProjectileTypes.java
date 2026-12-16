@@ -33,6 +33,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.food.Foods;
@@ -262,9 +263,58 @@ public class BuiltinPotatoProjectileTypes {
 			.sticky()
 			.preEntityHit(setFire(12))
 			.soundPitch(1.0f)
-			.registerAndAssign(AllItems.BLAZE_CAKE.get())
+			.registerAndAssign(AllItems.BLAZE_CAKE.get()),
+
+		FISH = create("fish").damage(4)
+			.knockback(0.6f)
+			.velocity(1.3f)
+			.renderTowardMotion(140, 1.0f)
+			.sticky()
+			.soundPitch(1.3f)
+			.registerAndAssign(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.TROPICAL_FISH),
+
+		PUFFERFISH = create("pufferfish").damage(4)
+			.knockback(0.4f)
+			.velocity(1.1f)
+			.renderTowardMotion(140, 1.0f)
+			.sticky()
+			.onEntityHit(foodEffects(Foods.PUFFERFISH, false))
+			.soundPitch(1.1f)
+			.registerAndAssign(Items.PUFFERFISH),
+
+		SUSPICIOUS_STEW = create("suspicious_stew").damage(3)
+			.reloadTicks(40)
+			.knockback(0.2f)
+			.velocity(0.8f)
+			.renderTowardMotion(140, 1.0f)
+			.onEntityHit(suspiciousStew())
+			.soundPitch(1.0f)
+			.registerAndAssign(Items.SUSPICIOUS_STEW)
 
 	;
+
+	private static Predicate<EntityHitResult> suspiciousStew() {
+		return ray -> {
+			Entity entity = ray.getEntity();
+			if (entity.level().isClientSide)
+				return true;
+			if (entity instanceof LivingEntity livingEntity) {
+				ItemEntity itemEntity = new ItemEntity(livingEntity.level(), livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), new ItemStack(Items.BOWL));
+				livingEntity.level().addFreshEntity(itemEntity);
+				MobEffectInstance[] possible = new MobEffectInstance[] {
+					new MobEffectInstance(MobEffects.BLINDNESS, 160),
+					new MobEffectInstance(MobEffects.JUMP, 140),
+					new MobEffectInstance(MobEffects.NIGHT_VISION, 160),
+					new MobEffectInstance(MobEffects.POISON, 240),
+					new MobEffectInstance(MobEffects.REGENERATION, 160),
+					new MobEffectInstance(MobEffects.WEAKNESS, 180),
+					new MobEffectInstance(MobEffects.WITHER, 160)
+				};
+				applyEffect(livingEntity, possible[Create.RANDOM.nextInt(possible.length)]);
+			}
+			return true;
+		};
+	}
 
 	private static PotatoCannonProjectileType.Builder create(String name) {
 		return new PotatoCannonProjectileType.Builder(Create.asResource(name));

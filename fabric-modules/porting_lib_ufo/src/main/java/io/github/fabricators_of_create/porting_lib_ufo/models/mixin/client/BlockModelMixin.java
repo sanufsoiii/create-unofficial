@@ -26,7 +26,7 @@ public class BlockModelMixin implements BlockModelExtensions {
 	private RenderMaterial material;
 
 	@Override
-	public void port_lib$setRenderMaterial(RenderMaterial material) {
+	public void port_lib_ufo$setRenderMaterial(RenderMaterial material) {
 		this.material = material;
 	}
 

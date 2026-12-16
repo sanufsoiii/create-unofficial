@@ -147,7 +147,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 
 			for (int i = 0; i < projectileType.getSplit(); i++) {
 				PotatoProjectileEntity projectile = AllEntityTypes.POTATO_PROJECTILE.create(world);
-				projectile.setItem(itemStack);
+				projectile.setItem(itemStack.copy());
 				projectile.setEnchantmentEffectsFromCannon(stack);
 
 				Vec3 splitMotion = motion;
@@ -175,10 +175,7 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements CustomArmP
 			if (!BacktankUtil.canAbsorbDamage(player, maxUses()))
 				stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
 
-			Integer cooldown =
-				findAmmoInInventory(world, player, stack).flatMap(PotatoProjectileTypeManager::getTypeForStack)
-					.map(PotatoCannonProjectileType::getReloadTicks)
-					.orElse(10);
+			int cooldown = projectileType.getReloadTicks();
 
 			ShootableGadgetItemMethods.applyCooldown(player, stack, hand, this::isCannon, cooldown);
 			ShootableGadgetItemMethods.sendPackets(player,

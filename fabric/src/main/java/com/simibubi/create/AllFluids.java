@@ -39,12 +39,20 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.item.DispensibleContainerItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ItemLike;
@@ -96,10 +104,11 @@ public class AllFluids {
 					.tag(AllFluidTags.HONEY.tag, FluidTags.WATER) // fabric: water tag controls physics
 					.source(SimpleFlowableFluid.Source::new) // TODO: remove when Registrate fixes FluidBuilder
 					.bucket()
-					.tag(AllTags.forgeItemTag("honey_buckets"))
+					.tag(AllTags.forgeItemTag("buckets"), AllTags.forgeItemTag("honey_buckets"))
 					.build()
 					.onRegisterAfter(Registries.ITEM, honey -> {
 						Fluid source = honey.getSource();
+						DispenserBlock.registerBehavior(source.getBucket(), AllFluids.DISPENSE_FLUID);
 						FluidStorage.combinedItemApiProvider(HONEY_BOTTLE).register(context ->
 								new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(source), HONEY_BOTTLE_AMOUNT));
 						FluidStorage.combinedItemApiProvider(GLASS_BOTTLE).register(context ->
@@ -120,8 +129,13 @@ public class AllFluids {
 							.flowSpeed(3)
 							.blastResistance(100f))
 					.fluidAttributes(() -> new CreateAttributeHandler("block.create.chocolate", 1500, 1400))
+					.source(SimpleFlowableFluid.Source::new)
+					.bucket()
+					.tag(AllTags.forgeItemTag("buckets"), AllTags.forgeItemTag("chocolate_buckets"))
+					.build()
 					.onRegisterAfter(Registries.ITEM, chocolate -> {
 						Fluid source = chocolate.getSource();
+						DispenserBlock.registerBehavior(source.getBucket(), AllFluids.DISPENSE_FLUID);
 						// transfer values
 						FluidStorage.combinedItemApiProvider(source.getBucket()).register(context ->
 								new FullItemFluidStorage(context, bucket -> ItemVariant.of(BUCKET), FluidVariant.of(source), FluidConstants.BUCKET));
@@ -130,6 +144,21 @@ public class AllFluids {
 					})
 					.register();
 
+	private static final DispenseItemBehavior DEFAULT_DISPENSE = new DefaultDispenseItemBehavior();
+	private static final DispenseItemBehavior DISPENSE_FLUID = new DefaultDispenseItemBehavior() {
+		@Override
+		protected ItemStack execute(BlockSource source, ItemStack stack) {
+			DispensibleContainerItem item = (DispensibleContainerItem) stack.getItem();
+			BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+			Level level = source.level();
+			if (item.emptyContents(null, level, pos, null)) {
+				item.checkExtraContent(null, level, stack, pos);
+				return new ItemStack(Items.BUCKET);
+			}
+			return DEFAULT_DISPENSE.dispense(source, stack);
+		}
+	};
+
 	// Load this class
 
 	public static void register() {
@@ -137,14 +166,10 @@ public class AllFluids {
 
 	@Environment(EnvType.CLIENT)
 	public static void initRendering() {
-		// Registrate installs a default renderer while the fluid is registered. Replace it with Create's own
-		// handler so a separately installed registrate-fabric (which does not have the lazy-sprite fix) cannot
-		// leave Moonlight reading null sprites during registry loading.
 		registerDefaultHandler(POTION, "potion");
 		registerDefaultHandler(TEA, "tea");
 		registerDefaultHandler(HONEY, "honey");
 		registerDefaultHandler(CHOCOLATE, "chocolate");
-
 		// potion is the only fluid with custom variant rendering
 		PotionFluidVariantRenderHandler handler = new PotionFluidVariantRenderHandler();
 		PotionFluid potionFluid = AllFluids.POTION.get();
@@ -222,9 +247,8 @@ public class AllFluids {
 		public int getColor(FluidVariant fluidVariant, @Nullable BlockAndTintGetter view, @Nullable BlockPos pos) {
 			Optional<? extends PotionContents> opt = fluidVariant.getComponents().get(DataComponents.POTION_CONTENTS);
 			int color = opt == null || opt.isEmpty()
-					? 0 : fluidVariant.getComponents().get(DataComponents.POTION_CONTENTS).get().getColor();
+					? PotionContents.EMPTY.getColor() : opt.get().getColor();
 			return color | 0xff000000;
-			//return PotionUtils.getColor(PotionUtils.getAllEffects(fluidVariant.getNbt())) | 0xff000000;
 		}
 
 		@Override
@@ -240,16 +264,15 @@ public class AllFluids {
 		}
 
 		public String getTranslationKey(FluidVariant stack) {
-			if(stack.getComponents().get(DataComponents.POTION_CONTENTS) == null)
+			Optional<? extends PotionContents> potionOpt = stack.getComponents().get(DataComponents.POTION_CONTENTS);
+			if (potionOpt == null || potionOpt.isEmpty())
 				return "create.potion.invalid";
-			if(stack.getComponents().get(DataComponents.POTION_CONTENTS).isEmpty())
-				return "create.potion.invalid";
-			if(stack.getComponents().get(AllDataComponents.BOTTLE_TYPE).isEmpty())
-				return "create.potion.invalid";
-			PotionContents cont = stack.getComponents().get(DataComponents.POTION_CONTENTS).get();
-			CompoundTag bottleTag = stack.getComponents().get(AllDataComponents.BOTTLE_TYPE).get();
-			ItemLike itemFromBottleType =
-					PotionFluidHandler.itemFromBottleType(NBTHelper.readEnum(bottleTag, "Bottle", BottleType.class));
+			PotionContents cont = potionOpt.get();
+			Optional<? extends CompoundTag> bottleOpt = stack.getComponents().get(AllDataComponents.BOTTLE_TYPE);
+			BottleType bottleType = (bottleOpt != null && bottleOpt.isPresent())
+					? NBTHelper.readEnum(bottleOpt.get(), "Bottle", BottleType.class)
+					: BottleType.REGULAR;
+			ItemLike itemFromBottleType = PotionFluidHandler.itemFromBottleType(bottleType);
 			return Potion.getName(cont.potion(), itemFromBottleType.asItem()
 					.getDescriptionId() + ".effect.");
 		}

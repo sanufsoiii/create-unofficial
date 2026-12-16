@@ -13,7 +13,7 @@ loom {
         defaultRefmapName.set("create-refmap.json")
     }
     mods {
-        register("flywheel") {
+        register("create_flywheel") {
             sourceSet project(":flywheel").sourceSets.main, project(":flywheel")
         }
         register("milk") {
@@ -77,7 +77,21 @@ processResources {
     exclude("assets/create/lang/**")
     exclude("assets/create/particles/**")
     exclude("assets/create/ponder/**")
+    exclude("assets/create/shaders/**")
     exclude("assets/create/*.png")
+    exclude("assets/minecraft/**")
+    exclude("data/minecraft/banner_pattern/**")
+    exclude("data/minecraft/chat_type/**")
+    exclude("data/minecraft/damage_type/**")
+    exclude("data/minecraft/dimension_type/**")
+    exclude("data/minecraft/enchantment/**")
+    exclude("data/minecraft/enchantment_provider/**")
+    exclude("data/minecraft/jukebox_song/**")
+    exclude("data/minecraft/painting_variant/**")
+    exclude("data/minecraft/trim_material/**")
+    exclude("data/minecraft/trim_pattern/**")
+    exclude("data/minecraft/wolf_variant/**")
+    exclude("data/minecraft/worldgen/**")
     exclude("data/create/structure/**")
     exclude("resourcepacks/**")
 }
@@ -91,7 +105,21 @@ remapJar {
     exclude("assets/create/lang/**")
     exclude("assets/create/particles/**")
     exclude("assets/create/ponder/**")
+    exclude("assets/create/shaders/**")
     exclude("assets/create/*.png")
+    exclude("assets/minecraft/**")
+    exclude("data/minecraft/banner_pattern/**")
+    exclude("data/minecraft/chat_type/**")
+    exclude("data/minecraft/damage_type/**")
+    exclude("data/minecraft/dimension_type/**")
+    exclude("data/minecraft/enchantment/**")
+    exclude("data/minecraft/enchantment_provider/**")
+    exclude("data/minecraft/jukebox_song/**")
+    exclude("data/minecraft/painting_variant/**")
+    exclude("data/minecraft/trim_material/**")
+    exclude("data/minecraft/trim_pattern/**")
+    exclude("data/minecraft/wolf_variant/**")
+    exclude("data/minecraft/worldgen/**")
     exclude("data/create/structure/**")
     exclude("resourcepacks/**")
     nestedJars.from project(":flywheel").tasks.named("remapJar")

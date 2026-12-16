@@ -15,6 +15,7 @@ import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.equipment.armor.BacktankUtil;
 import com.simibubi.create.content.equipment.toolbox.ToolboxBlock;
 import com.simibubi.create.content.kinetics.crank.ValveHandleBlock;
+import com.simibubi.create.content.logistics.box.PackageStyles;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.item.TagDependentIngredientItem;
@@ -145,6 +146,8 @@ public class AllCreativeModeTabs {
 					exclusions.add(entry.asItem());
 				}
 			}
+
+			exclusions.addAll(PackageStyles.RARE_BOXES);
 
 			return exclusions::contains;
 		}

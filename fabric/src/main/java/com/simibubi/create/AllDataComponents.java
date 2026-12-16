@@ -9,6 +9,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 
+import com.simibubi.create.content.logistics.box.PackageItem;
+import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
+import com.simibubi.create.content.processing.sequenced.SequencedAssembly;
+
 public class AllDataComponents {
 	
 	public static DataComponentType<CompoundTag> MINECART_CONTRAPTION = null;
@@ -20,7 +24,7 @@ public class AllDataComponents {
 	public static DataComponentType<CompoundTag> TOOLBOX = null;
 	public static DataComponentType<CompoundTag> ZAPPER = null;
 	public static DataComponentType<CompoundTag> BOTTLE_TYPE = null;
-	public static DataComponentType<CompoundTag> SEQUENCED_ASSEMBLY = null;
+	public static DataComponentType<SequencedAssembly> SEQUENCED_ASSEMBLY = null;
 	public static DataComponentType<CompoundTag> SCHEMATIC_DATA = null;
 	public static DataComponentType<CompoundTag> SCHEDULE_DATA = null;
 	public static DataComponentType<CompoundTag> TRACK_ITEM = null;
@@ -30,6 +34,10 @@ public class AllDataComponents {
 	public static DataComponentType<Integer> AIR_TANK = null;
 	public static DataComponentType<Boolean> INFERRED_FROM_RECIPE = null;
 	public static DataComponentType<Integer> COLLECTING_LIGHT = null;
+	public static DataComponentType<String> PACKAGE_ADDRESS = null;
+	public static DataComponentType<net.minecraft.world.item.component.ItemContainerContents> PACKAGE_CONTENTS = null;
+	public static DataComponentType<PackageItem.PackageOrderData> PACKAGE_ORDER_DATA = null;
+	public static DataComponentType<PackageOrderWithCrafts> PACKAGE_ORDER_CONTEXT = null;
 	
 	public static void register() {
 		MINECART_CONTRAPTION = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:minecart_contraption", 
@@ -87,9 +95,9 @@ public class AllDataComponents {
 					.cacheEncoding()
 					.build());
 		SEQUENCED_ASSEMBLY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:sequenced_assembly", 
-				(new DataComponentType.Builder<CompoundTag>())
-				.persistent(CompoundTag.CODEC)
-				.networkSynchronized(ByteBufCodecs.COMPOUND_TAG)
+				(new DataComponentType.Builder<SequencedAssembly>())
+				.persistent(SequencedAssembly.CODEC)
+				.networkSynchronized(SequencedAssembly.STREAM_CODEC)
 				.cacheEncoding()
 				.build());
 		SCHEMATIC_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:schematic_data", 
@@ -144,6 +152,30 @@ public class AllDataComponents {
 				(new DataComponentType.Builder<Integer>())
 					.persistent(Codec.INT)
 					.networkSynchronized(ByteBufCodecs.INT)
+					.cacheEncoding()
+					.build());
+		PACKAGE_ADDRESS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:package_address",
+				(new DataComponentType.Builder<String>())
+					.persistent(Codec.STRING)
+					.networkSynchronized(ByteBufCodecs.STRING_UTF8)
+					.cacheEncoding()
+					.build());
+		PACKAGE_CONTENTS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:package_contents",
+				(new DataComponentType.Builder<net.minecraft.world.item.component.ItemContainerContents>())
+					.persistent(net.minecraft.world.item.component.ItemContainerContents.CODEC)
+					.networkSynchronized(net.minecraft.world.item.component.ItemContainerContents.STREAM_CODEC)
+					.cacheEncoding()
+					.build());
+		PACKAGE_ORDER_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:package_order_data",
+				(new DataComponentType.Builder<PackageItem.PackageOrderData>())
+					.persistent(PackageItem.PackageOrderData.CODEC)
+					.networkSynchronized(PackageItem.PackageOrderData.STREAM_CODEC)
+					.cacheEncoding()
+					.build());
+		PACKAGE_ORDER_CONTEXT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "create:package_order_context",
+				(new DataComponentType.Builder<PackageOrderWithCrafts>())
+					.persistent(PackageOrderWithCrafts.CODEC)
+					.networkSynchronized(PackageOrderWithCrafts.STREAM_CODEC)
 					.cacheEncoding()
 					.build());
 	}

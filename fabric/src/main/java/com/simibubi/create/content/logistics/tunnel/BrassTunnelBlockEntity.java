@@ -37,6 +37,7 @@ import com.simibubi.create.foundation.utility.NBTHelper;
 import com.simibubi.create.foundation.utility.NbtFixer;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
+import io.github.fabricators_of_create.porting_lib_ufo.transfer.callbacks.TransactionCallback;
 import io.github.fabricators_of_create.porting_lib_ufo.transfer.item.ItemHandlerHelper;
 import io.github.fabricators_of_create.porting_lib_ufo.util.NBTSerializer;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -80,6 +81,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 	// <filtered, non-filtered>
 	Couple<List<Pair<BlockPos, Direction>>> distributionTargets;
 
+	private boolean newItemArrived;
 	private boolean syncedOutputActive;
 	private Set<BrassTunnelBlockEntity> syncSet;
 
@@ -90,7 +92,7 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 
 		@Override
 		protected Data createSnapshot() {
-			return new Data(stackToDistribute.copy(), distributionProgress, stackEnteredFrom);
+			return new Data(stackToDistribute.copy(), distributionProgress, stackEnteredFrom, newItemArrived);
 		}
 
 		@Override
@@ -98,10 +100,11 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 			stackToDistribute = snapshot.stack;
 			distributionProgress = snapshot.progress;
 			stackEnteredFrom = snapshot.enteredFrom;
+			newItemArrived = snapshot.newItemArrived;
 		}
 	};
 
-	private record Data(ItemStack stack, float progress, Direction enteredFrom) {
+	private record Data(ItemStack stack, float progress, Direction enteredFrom, boolean newItemArrived) {
 	}
 
 	public BrassTunnelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -196,10 +199,16 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 					.isEmpty())
 				return;
 
-			if (selectionMode.get() != SelectionMode.SYNCHRONIZE || syncedOutputActive) {
-				distributionProgress = AllConfigs.server().logistics.brassTunnelTimer.get();
-				sendData();
+			if (!newItemArrived) {
+				if (selectionMode.get() != SelectionMode.SYNCHRONIZE || syncedOutputActive) {
+					distributionProgress = AllConfigs.server().logistics.brassTunnelTimer.get();
+					sendData();
+				}
+				return;
 			}
+
+			newItemArrived = false;
+			distributionProgress = 2;
 			return;
 		}
 
@@ -345,6 +354,10 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 		notifyUpdate();
 	}
 
+	public void setStackToDistribute(ItemStack stack, @Nullable Direction enteredFrom) {
+		setStackToDistribute(stack, enteredFrom, null);
+	}
+
 	public void setStackToDistribute(ItemStack stack, @Nullable Direction enteredFrom, @Nullable TransactionContext ctx) {
 		if (ctx != null) {
 			snapshotParticipant.updateSnapshots(ctx);
@@ -352,6 +365,18 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements IHa
 		stackToDistribute = stack;
 		stackEnteredFrom = enteredFrom;
 		distributionProgress = -1;
+		if (!stack.isEmpty())
+			newItemArrived = true;
+
+		if (ctx == null) {
+			sendData();
+			setChanged();
+		} else {
+			TransactionCallback.onSuccess(ctx, () -> {
+				sendData();
+				setChanged();
+			});
+		}
 	}
 
 	public ItemStack getStackToDistribute() {

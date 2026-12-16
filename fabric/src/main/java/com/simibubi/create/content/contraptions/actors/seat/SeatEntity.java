@@ -1,6 +1,7 @@
 package com.simibubi.create.content.contraptions.actors.seat;
 
 import com.simibubi.create.AllEntityTypes;
+import com.simibubi.create.content.logistics.box.PackageEntity;
 
 import io.github.fabricators_of_create.porting_lib_ufo.entity.IEntityAdditionalSpawnData;
 import io.github.fabricators_of_create.porting_lib_ufo.entity.PortingLibEntity;
@@ -26,9 +27,9 @@ import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.frog.Frog;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -63,26 +64,34 @@ public class SeatEntity extends Entity implements IEntityAdditionalSpawnData {
 	protected void positionRider(Entity pEntity, Entity.MoveFunction pCallback) {
 		if (!this.hasPassenger(pEntity))
 			return;
-		double d0 = this.getY() /*+ this.ridingOffset(pEntity) + pEntity.getPassengerRidingPosition(pEntity).y */;
-		pCallback.accept(pEntity, this.getX(), d0 + getCustomEntitySeatOffset(pEntity), this.getZ());
+		double heightOffset = this.getPassengerRidingPosition(pEntity).y
+			- pEntity.getVehicleAttachmentPoint(this).y;
+		pCallback.accept(pEntity, this.getX(), 0.0625 + heightOffset + getCustomEntitySeatOffset(pEntity), this.getZ());
+	}
+
+	@Override
+	public void onPassengerTurned(Entity entity) {
+		entity.setYHeadRot(entity.getYRot());
 	}
 
 	public static double getCustomEntitySeatOffset(Entity entity) {
 		if (entity instanceof Slime)
-			return 0.25f + 0.2f;
+			return 0.0f;
 		if (entity instanceof Parrot)
-			return 1 / 16f + 0.2f;
+			return 1 / 12f;
 		if (entity instanceof Skeleton)
-			return 1 / 8f + 0.2f;
-		if (entity instanceof Creeper)
-			return 1 / 8f + 0.2f;
+			return 1 / 8f;
 		if (entity instanceof Cat)
-			return 1 / 8f + 0.2f;
+			return 1 / 12f;
 		if (entity instanceof Wolf)
-			return 1 / 16f + 0.2f;
+			return 1 / 16f;
 		if (entity instanceof Frog)
-			return 1 / 8f + 1 / 64f + 0.2f;
-		return 0 + 0.0f - 0.05f;
+			return 1.5 / 16f;
+		if (entity instanceof Spider)
+			return 1 / 8.0;
+		if (entity instanceof PackageEntity)
+			return 3 / 32f;
+		return 0;
 	}
 
 	@Override

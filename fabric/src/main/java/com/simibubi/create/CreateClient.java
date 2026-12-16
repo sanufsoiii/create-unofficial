@@ -81,6 +81,8 @@ public class CreateClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() { // onCtorClient and clientInit merged
 		Create.LOGGER.info(">>> INITIALIZING CREATE CLIENT ON FABRIC 1.21.1 <<<");
+		Create.CLIENT_POTION_BREWING = () -> Minecraft.getInstance().level != null ? Minecraft.getInstance().level.potionBrewing() : null;
+		Create.CLIENT_REGISTRY_ACCESS = () -> Minecraft.getInstance().level != null ? Minecraft.getInstance().level.registryAccess() : null;
 		FlywheelEvents.GATHER_CONTEXT.register(CreateContexts::flwInit);
 
 		FlywheelEvents.GATHER_CONTEXT.register(ContraptionRenderDispatcher::gatherContext);
@@ -102,6 +104,8 @@ public class CreateClient implements ClientModInitializer {
 
 		AllKeys.register();
 		AllPartialModels.init();
+		com.simibubi.create.content.logistics.box.PackageClientInteractionHandler.init();
+		com.simibubi.create.content.equipment.armor.CardboardArmorHandlerClient.init();
 
 		AllPonderTags.register();
 		PonderIndex.register();
@@ -129,7 +133,7 @@ public class CreateClient implements ClientModInitializer {
 			Window window = Minecraft.getInstance().getWindow();
 
 			RemainingAirOverlay.render(graphics, window.getGuiScaledWidth(), window.getGuiScaledHeight()); // Create's Remaining Air
-			TrainHUD.renderOverlay(graphics, partialTicks.getGameTimeDeltaPartialTick(true), window); // Create's Train Driver HUD
+			TrainHUD.renderOverlay(graphics, partialTicks.getGameTimeDeltaPartialTick(false), window); // Create's Train Driver HUD
 			GoggleOverlayRenderer.renderOverlay(graphics, partialTicks.getGameTimeDeltaPartialTick(true), window); // Create's Goggle Information
 			BlueprintOverlayRenderer.renderOverlay(graphics, partialTicks.getGameTimeDeltaPartialTick(true), window); // Create's Blueprints
 			LinkedControllerClientHandler.renderOverlay(graphics, partialTicks.getGameTimeDeltaPartialTick(true), window); // Create's Linked Controller
@@ -137,6 +141,7 @@ public class CreateClient implements ClientModInitializer {
 			ToolboxHandlerClient.renderOverlay(graphics, partialTicks.getGameTimeDeltaPartialTick(true), window); // Create's Toolboxes
 			VALUE_SETTINGS_HANDLER.render(graphics, window.getGuiScaledWidth(), window.getGuiScaledHeight()); // Create's Value Settings
 			TrackPlacementOverlay.renderOverlay(Minecraft.getInstance().gui, graphics); // Create's Track Placement
+			com.simibubi.create.content.equipment.armor.CardboardArmorStealthOverlay.render(graphics, window.getGuiScaledWidth(), window.getGuiScaledHeight(), partialTicks.getGameTimeDeltaPartialTick(true));
 
 			// fabric: normally a separate event listener
 			PlacementHelpers.afterRenderOverlayLayer(graphics, partialTicks.getGameTimeDeltaPartialTick(true), window);

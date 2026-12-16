@@ -61,9 +61,6 @@
       "io.github.fabricators_of_create.porting_lib_ufo.PortingLibObjLoader",
       "io.github.fabricators_of_create.porting_lib_ufo.PortingLibTransfer"
     ],
-    "preLaunch": [
-      "com.llamalad7.mixinextras.MixinExtrasBootstrap::init"
-    ],
     "fabric-datagen": [
       "io.github.fabricators_of_create.porting_lib_ufo.tool.data.ToolActionsData",
       "io.github.fabricators_of_create.porting_lib_ufo.tags.data.DataGenerators"

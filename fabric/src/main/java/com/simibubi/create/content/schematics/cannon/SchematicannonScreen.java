@@ -385,10 +385,9 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
 	}
 
 	protected List<Component> getFuelLevelTooltip(SchematicannonBlockEntity be) {
-		double fuelUsageRate = be.getFuelUsageRate();
-		int shotsLeft = (int) (be.fuelLevel / fuelUsageRate);
-		int shotsLeftWithItems = (int) (shotsLeft + be.inventory.getStackInSlot(4)
-			.getCount() * (be.getFuelAddedByGunPowder() / fuelUsageRate));
+		int shotsLeft = be.remainingFuel;
+		int shotsLeftWithItems = shotsLeft + be.inventory.getStackInSlot(4)
+			.getCount() * be.getShotsPerGunpowder();
 		List<Component> tooltip = new ArrayList<>();
 
 		if (be.hasCreativeCrate) {

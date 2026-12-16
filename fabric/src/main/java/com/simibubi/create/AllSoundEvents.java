@@ -300,6 +300,16 @@ public class AllSoundEvents {
 
 		HAUNTED_BELL_USE = create("haunted_bell_use").subtitle("Haunted Bell tolls")
 			.category(SoundSource.BLOCKS)
+			.build(),
+
+		CARDBOARD_SWORD = create("cardboard_bonk").subtitle("Resonant bonk")
+			.category(SoundSource.PLAYERS)
+			.build(),
+
+		PACKAGE_POP = create("package_pop").subtitle("Package breaks")
+			.playExisting(SoundEvents.CHISELED_BOOKSHELF_BREAK, .75f, 1f)
+			.playExisting(SoundEvents.WOOL_BREAK, .25f, 1.15f)
+			.category(SoundSource.BLOCKS)
 			.build();
 
 	private static SoundEntryBuilder create(String name) {

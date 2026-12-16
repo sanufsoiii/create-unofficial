@@ -19,6 +19,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
+
 import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.tuple.MutablePair;
@@ -146,6 +149,7 @@ public abstract class Contraption {
 	public boolean disassembled;
 
 	protected Map<BlockPos, StructureBlockInfo> blocks;
+	protected Multimap<BlockPos, StructureBlockInfo> capturedMultiblocks;
 	protected List<MutablePair<StructureBlockInfo, MovementContext>> actors;
 	protected Map<BlockPos, MovingInteractionBehaviour> interactors;
 	protected List<ItemStack> disabledActors;
@@ -172,6 +176,7 @@ public abstract class Contraption {
 
 	public Contraption() {
 		blocks = new HashMap<>();
+		capturedMultiblocks = ArrayListMultimap.create();
 		seats = new ArrayList<>();
 		actors = new ArrayList<>();
 		disabledActors = new ArrayList<>();
@@ -648,6 +653,8 @@ public abstract class Contraption {
 		BlockEntity be = pair.getValue();
 		storage.addBlock(localPos, be);
 
+		captureMultiblock(localPos, structureBlockInfo, be);
+
 		if (AllMovementBehaviours.getBehaviour(captured.state()) != null)
 			actors.add(MutablePair.of(structureBlockInfo, null));
 
@@ -662,6 +669,28 @@ public abstract class Contraption {
 			hasUniversalCreativeCrate = true;
 	}
 
+	protected void captureMultiblock(BlockPos localPos, StructureBlockInfo structureBlockInfo, BlockEntity be) {
+		if (!(be instanceof IMultiBlockEntityContainer multiBlockBE))
+			return;
+
+		CompoundTag nbt = structureBlockInfo.nbt();
+		if (nbt == null)
+			return;
+
+		BlockPos controllerPos = localPos;
+		if (nbt.contains("Controller"))
+			controllerPos = toLocalPos(NbtFixer.readBlockPos(nbt, "Controller"));
+		nbt.put("Controller", NbtUtils.writeBlockPos(controllerPos));
+
+		if (multiBlockBE.isController() && multiBlockBE.getHeight() <= 1 && multiBlockBE.getWidth() <= 1) {
+			nbt.put("LastKnownPos", NbtUtils.writeBlockPos(BlockPos.ZERO.below(Integer.MAX_VALUE - 1)));
+			return;
+		}
+
+		nbt.remove("LastKnownPos");
+		capturedMultiblocks.put(controllerPos, structureBlockInfo);
+	}
+
 	@Nullable
 	protected CompoundTag getBlockEntityNBT(Level world, BlockPos pos) {
 		BlockEntity blockEntity = world.getBlockEntity(pos);
@@ -671,11 +700,6 @@ public abstract class Contraption {
 		nbt.remove("x");
 		nbt.remove("y");
 		nbt.remove("z");
-
-		if ((blockEntity instanceof FluidTankBlockEntity || blockEntity instanceof ItemVaultBlockEntity)
-				&& nbt.contains("Controller"))
-			nbt.put("Controller",
-					NbtUtils.writeBlockPos(toLocalPos(NbtFixer.readBlockPos(nbt, "Controller"))));
 
 		return nbt;
 	}
@@ -702,6 +726,23 @@ public abstract class Contraption {
 		boolean usePalettedDeserialization =
 				blocks != null && blocks.getId() == 10 && ((CompoundTag) blocks).contains("Palette");
 		readBlocksCompound(blocks, world, usePalettedDeserialization);
+
+		capturedMultiblocks.clear();
+		nbt.getList("CapturedMultiblocks", Tag.TAG_COMPOUND).forEach(c -> {
+			CompoundTag tag = (CompoundTag) c;
+			if (!tag.contains("Controller") && !tag.contains("Parts"))
+				return;
+
+			BlockPos controllerPos = NbtFixer.readBlockPos(tag, "Controller");
+			tag.getList("Parts", Tag.TAG_COMPOUND).forEach(part -> {
+				CompoundTag cPart = (CompoundTag) part;
+				BlockPos partPos = cPart.contains("Pos") ? NbtFixer.readBlockPos(cPart, "Pos")
+					: new BlockPos(cPart.getInt("X"), cPart.getInt("Y"), cPart.getInt("Z"));
+				StructureBlockInfo partInfo = this.blocks.get(partPos);
+				if (partInfo != null)
+					capturedMultiblocks.put(controllerPos, partInfo);
+			});
+		});
 
 		actors.clear();
 		nbt.getList("Actors", 10)
@@ -761,6 +802,23 @@ public abstract class Contraption {
 
 		CompoundTag blocksNBT = writeBlocksCompound();
 
+		ListTag multiblocksNBT = new ListTag();
+		capturedMultiblocks.keySet().forEach(controllerPos -> {
+			CompoundTag tag = new CompoundTag();
+			tag.put("Controller", NbtUtils.writeBlockPos(controllerPos));
+
+			Collection<StructureBlockInfo> multiblockParts = capturedMultiblocks.get(controllerPos);
+			ListTag partsNBT = new ListTag();
+			multiblockParts.forEach(info -> {
+				CompoundTag c = new CompoundTag();
+				c.put("Pos", NbtUtils.writeBlockPos(info.pos()));
+				partsNBT.add(c);
+			});
+			tag.put("Parts", partsNBT);
+
+			multiblocksNBT.add(tag);
+		});
+
 		ListTag actorsNBT = new ListTag();
 		for (MutablePair<StructureBlockInfo, MovementContext> actor : getActors()) {
 			MovementBehaviour behaviour = AllMovementBehaviours.getBehaviour(actor.left.state());
@@ -813,6 +871,7 @@ public abstract class Contraption {
 
 		nbt.put("Blocks", blocksNBT);
 		nbt.put("Actors", actorsNBT);
+		nbt.put("CapturedMultiblocks", multiblocksNBT);
 		nbt.put("DisabledActors", disabledActorsNBT);
 		nbt.put("Interactors", interactorNBT);
 		nbt.put("Superglue", superglueNBT);
@@ -1030,6 +1089,8 @@ public abstract class Contraption {
 			return;
 		disassembled = true;
 
+		translateMultiblockControllers(transform);
+
 		for (boolean nonBrittles : Iterate.trueAndFalse) {
 			for (StructureBlockInfo block : blocks.values()) {
 				if (nonBrittles == BlockMovementChecks.isBrittle(block.state()))
@@ -1105,8 +1166,12 @@ public abstract class Contraption {
 						tag.remove("InitialOffset");
 					}
 
-					if (blockEntity instanceof IMultiBlockEntityContainer && tag.contains("LastKnownPos"))
-						tag.put("LastKnownPos", NbtUtils.writeBlockPos(BlockPos.ZERO.below(Integer.MAX_VALUE - 1)));
+					if (blockEntity instanceof IMultiBlockEntityContainer) {
+						if (tag.contains("LastKnownPos") || capturedMultiblocks.isEmpty()) {
+							tag.put("LastKnownPos", NbtUtils.writeBlockPos(BlockPos.ZERO.below(Integer.MAX_VALUE - 1)));
+							tag.remove("Controller");
+						}
+					}
 
 					blockEntity.loadWithComponents(tag, Create.getRegistryAccess());
 					storage.addStorageToWorld(block, blockEntity);
@@ -1132,6 +1197,44 @@ public abstract class Contraption {
 		}
 
 		storage.clear();
+	}
+
+	protected void translateMultiblockControllers(StructureTransform transform) {
+		if (transform.rotationAxis != null && transform.rotationAxis != Axis.Y && transform.rotation != Rotation.NONE) {
+			capturedMultiblocks.values().forEach(info -> {
+				if (info.nbt() != null)
+					info.nbt().put("LastKnownPos", NbtUtils.writeBlockPos(BlockPos.ZERO.below(Integer.MAX_VALUE - 1)));
+			});
+			return;
+		}
+
+		capturedMultiblocks.keySet().forEach(controllerPos -> {
+			Collection<StructureBlockInfo> multiblockParts = capturedMultiblocks.get(controllerPos);
+			Optional<BoundingBox> optionalBoundingBox = BoundingBox.encapsulatingPositions(multiblockParts.stream().map(info -> transform.apply(info.pos())).toList());
+			if (optionalBoundingBox.isEmpty())
+				return;
+
+			BoundingBox boundingBox = optionalBoundingBox.get();
+			BlockPos newControllerPos = new BlockPos(boundingBox.minX(), boundingBox.minY(), boundingBox.minZ());
+			BlockPos otherPos = transform.unapply(newControllerPos);
+
+			multiblockParts.forEach(info -> {
+				if (info.nbt() != null)
+					info.nbt().put("Controller", NbtUtils.writeBlockPos(newControllerPos));
+			});
+
+			if (controllerPos.equals(otherPos))
+				return;
+
+			// swap nbt data to the new controller position
+			StructureBlockInfo prevControllerInfo = blocks.get(controllerPos);
+			StructureBlockInfo newControllerInfo = blocks.get(otherPos);
+			if (prevControllerInfo == null || newControllerInfo == null)
+				return;
+
+			blocks.put(otherPos, new StructureBlockInfo(newControllerInfo.pos(), newControllerInfo.state(), prevControllerInfo.nbt()));
+			blocks.put(controllerPos, new StructureBlockInfo(prevControllerInfo.pos(), prevControllerInfo.state(), newControllerInfo.nbt()));
+		});
 	}
 
 	public void addPassengersToWorld(Level world, StructureTransform transform, List<Entity> seatedEntities) {

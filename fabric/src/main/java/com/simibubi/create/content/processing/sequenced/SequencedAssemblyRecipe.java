@@ -10,7 +10,6 @@ import java.util.stream.Stream;
 
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllRecipeTypes;
-import com.simibubi.create.Create;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.foundation.fluid.FluidIngredient;
@@ -25,9 +24,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -52,12 +51,20 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 
 	public final List<ProcessingOutput> resultPool;
 
-	public SequencedAssemblyRecipe(ResourceLocation recipeId, SequencedAssemblyRecipeSerializer serializer) {
-		this.id = recipeId;
+	public SequencedAssemblyRecipe(SequencedAssemblyRecipeSerializer serializer) {
 		this.serializer = serializer;
 		sequence = new ArrayList<>();
 		resultPool = new ArrayList<>();
 		loops = 5;
+	}
+
+	public SequencedAssemblyRecipe(ResourceLocation recipeId, SequencedAssemblyRecipeSerializer serializer) {
+		this(serializer);
+		this.id = recipeId;
+	}
+
+	public ResourceLocation getId() {
+		return id;
 	}
 
 	public static <C extends RecipeInput, R extends ProcessingRecipe<C>> Optional<R> getRecipe(Level world, C inv,
@@ -67,8 +74,22 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 
 	public static <C extends RecipeInput, R extends ProcessingRecipe<C>> Optional<R> getRecipe(Level world, C inv,
 		RecipeType<R> type, Class<R> recipeClass, Predicate<? super R> recipeFilter) {
-		return getRecipes(world, inv.getItem(0), type, recipeClass).filter(recipeFilter)
-			.findFirst();
+		List<RecipeHolder<SequencedAssemblyRecipe>> all = world.getRecipeManager()
+			.getAllRecipesFor(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
+		for (RecipeHolder<SequencedAssemblyRecipe> sequencedAssemblyRecipe : all) {
+			if (!sequencedAssemblyRecipe.value().appliesTo(sequencedAssemblyRecipe.id(), inv.getItem(0)))
+				continue;
+			SequencedRecipe<?> nextRecipe = sequencedAssemblyRecipe.value().getNextRecipe(inv.getItem(0));
+			ProcessingRecipe<?> recipe = nextRecipe.getRecipe();
+			if (recipe.getType() != type || !recipeClass.isInstance(recipe))
+				continue;
+			R casted = recipeClass.cast(recipe);
+			if (recipeFilter.test(casted)) {
+				recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id(), inv.getItem(0), world.random));
+				return Optional.of(casted);
+			}
+		}
+		return Optional.empty();
 	}
 
 	public static <R extends ProcessingRecipe<?>> Optional<R> getRecipe(Level world, ItemStack item,
@@ -76,13 +97,13 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 		List<RecipeHolder<SequencedAssemblyRecipe>> all = world.getRecipeManager()
 			.getAllRecipesFor(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
 		for (RecipeHolder<SequencedAssemblyRecipe> sequencedAssemblyRecipe : all) {
-			if (!sequencedAssemblyRecipe.value().appliesTo(item))
+			if (!sequencedAssemblyRecipe.value().appliesTo(sequencedAssemblyRecipe.id(), item))
 				continue;
 			SequencedRecipe<?> nextRecipe = sequencedAssemblyRecipe.value().getNextRecipe(item);
 			ProcessingRecipe<?> recipe = nextRecipe.getRecipe();
 			if (recipe.getType() != type || !recipeClass.isInstance(recipe))
 				continue;
-			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(item));
+			recipe.enforceNextResult(() -> sequencedAssemblyRecipe.value().advance(sequencedAssemblyRecipe.id(), item, world.random));
 			return Optional.of(recipeClass.cast(recipe));
 		}
 		return Optional.empty();
@@ -94,31 +115,28 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 			.getAllRecipesFor(AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
 
 		return all.stream()
-				.filter(it -> it.value().appliesTo(item))
-				.map(it -> Pair.of(it.value(), it.value().getNextRecipe(item).getRecipe()))
+				.filter(it -> it.value().appliesTo(it.id(), item))
+				.map(it -> Pair.of(it, it.value().getNextRecipe(item).getRecipe()))
 				.filter(it -> it.getSecond()
 						.getType() == type && recipeClass.isInstance(it.getSecond()))
 				.map(it -> {
 					it.getSecond()
-							.enforceNextResult(() -> it.getFirst().advance(item));
+							.enforceNextResult(() -> it.getFirst().value().advance(it.getFirst().id(), item, world.random));
 					return it.getSecond();
 				})
 				.map(recipeClass::cast);
 	}
 
-	private ItemStack advance(ItemStack input) {
+	public ItemStack advance(ResourceLocation id, ItemStack input, RandomSource random) {
 		int step = getStep(input);
 		if ((step + 1) / sequence.size() >= loops)
-			return rollResult();
+			return rollResult(random);
 
 		ItemStack advancedItem = ItemHandlerHelper.copyStackWithSize(getTransitionalItem(), 1);
-		CompoundTag itemTag = advancedItem.getOrDefault(AllDataComponents.SEQUENCED_ASSEMBLY, new CompoundTag());
-		CompoundTag tag = new CompoundTag();
-		tag.putString("id", id.toString());
-		tag.putInt("Step", step + 1);
-		tag.putFloat("Progress", (step + 1f) / (sequence.size() * loops));
-		itemTag.put("SequencedAssembly", tag);
-		advancedItem.set(AllDataComponents.SEQUENCED_ASSEMBLY, itemTag);
+		SequencedAssembly sequencedAssembly = new SequencedAssembly(
+			id, step + 1, (step + 1f) / (sequence.size() * loops)
+		);
+		advancedItem.set(AllDataComponents.SEQUENCED_ASSEMBLY, sequencedAssembly);
 		return advancedItem;
 	}
 
@@ -142,11 +160,11 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 			.addAssemblyFluidIngredients(list));
 	}
 
-	private ItemStack rollResult() {
+	public ItemStack rollResult(RandomSource random) {
 		float totalWeight = 0;
 		for (ProcessingOutput entry : resultPool)
 			totalWeight += entry.getChance();
-		float number = Create.RANDOM.nextFloat() * totalWeight;
+		float number = random.nextFloat() * totalWeight;
 		for (ProcessingOutput entry : resultPool) {
 			number -= entry.getChance();
 			if (number < 0)
@@ -156,34 +174,23 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 		return ItemStack.EMPTY;
 	}
 
-	private boolean appliesTo(ItemStack input) {
-		if (ingredient.test(input))
-			return true;
-		if (input.has(AllDataComponents.SEQUENCED_ASSEMBLY)) {
-			if (getTransitionalItem().getItem() == input.getItem()) {
-				if (input.get(AllDataComponents.SEQUENCED_ASSEMBLY).contains("SequencedAssembly")) {
-					CompoundTag tag = input.get(AllDataComponents.SEQUENCED_ASSEMBLY).getCompound("SequencedAssembly");
-					String id = tag.getString("id");
-					return id.equals(this.id.toString());
-				}
-			}
-		}
-		return false;
+	public boolean appliesTo(ResourceLocation id, ItemStack input) {
+		if (!input.has(AllDataComponents.SEQUENCED_ASSEMBLY))
+			return ingredient.test(input);
+		return getTransitionalItem().getItem() == input.getItem()
+			&& input.get(AllDataComponents.SEQUENCED_ASSEMBLY) != null
+			&& input.get(AllDataComponents.SEQUENCED_ASSEMBLY).id().equals(id);
 	}
 
-	private SequencedRecipe<?> getNextRecipe(ItemStack input) {
+	public SequencedRecipe<?> getNextRecipe(ItemStack input) {
 		return sequence.get(getStep(input) % sequence.size());
 	}
 
-	private int getStep(ItemStack input) {
+	public int getStep(ItemStack input) {
 		if (!input.has(AllDataComponents.SEQUENCED_ASSEMBLY))
 			return 0;
-		CompoundTag tag = input.get(AllDataComponents.SEQUENCED_ASSEMBLY);
-		if (!tag.contains("SequencedAssembly"))
-			return 0;
-		int step = tag.getCompound("SequencedAssembly")
-			.getInt("Step");
-		return step;
+		SequencedAssembly sa = input.get(AllDataComponents.SEQUENCED_ASSEMBLY);
+		return sa != null ? sa.step() : 0;
 	}
 
 	@Override
@@ -232,21 +239,21 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 
 	@Environment(EnvType.CLIENT)
 	public static void addToTooltip(ItemStack stack, List<Component> tooltip) {
-		
-		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY) || !stack.get(AllDataComponents.SEQUENCED_ASSEMBLY).contains("SequencedAssembly"))
+		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY))
 			return;
-		CompoundTag compound = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY)
-			.getCompound("SequencedAssembly");
-		ResourceLocation resourceLocation = ResourceLocation.parse(compound.getString("id"));
+		com.simibubi.create.content.processing.sequenced.SequencedAssembly sequencedAssembly = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
+		if (sequencedAssembly == null)
+			return;
+		if (Minecraft.getInstance().level == null)
+			return;
 		Optional<RecipeHolder<?>> optionalRecipe = Minecraft.getInstance().level.getRecipeManager()
-			.byKey(resourceLocation);
-		if (!optionalRecipe.isPresent())
+			.byKey(sequencedAssembly.id());
+		if (optionalRecipe.isEmpty())
 			return;
 		Recipe<?> recipe = optionalRecipe.get().value();
-		if (!(recipe instanceof SequencedAssemblyRecipe))
+		if (!(recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe))
 			return;
 
-		SequencedAssemblyRecipe sequencedAssemblyRecipe = (SequencedAssemblyRecipe) recipe;
 		int length = sequencedAssemblyRecipe.sequence.size();
 		int step = sequencedAssemblyRecipe.getStep(stack);
 		int total = length * sequencedAssemblyRecipe.loops;

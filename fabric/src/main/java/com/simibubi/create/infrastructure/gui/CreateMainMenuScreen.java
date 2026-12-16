@@ -91,8 +91,8 @@ public class CreateMainMenuScreen extends AbstractSimiScreen {
 
 		if (fromTitleOrMods) {
 			if (alpha < 1 && parent instanceof TitleScreen)
-				vanillaPanorama.render(graphics, 0, 0, elapsedPartials, 1);
-			PANORAMA.render(graphics, 0, 0, elapsedPartials, alpha);
+				vanillaPanorama.render(graphics, this.width, this.height, 1.0F, elapsedPartials);
+			PANORAMA.render(graphics, this.width, this.height, 1.0F, elapsedPartials);
 
 			RenderSystem.enableBlend();
 			RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,

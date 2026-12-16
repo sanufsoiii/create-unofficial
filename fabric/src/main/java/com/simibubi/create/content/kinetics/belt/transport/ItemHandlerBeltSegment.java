@@ -33,12 +33,15 @@ public class ItemHandlerBeltSegment implements SingleSlotStorage<ItemVariant> {
 	public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
 		TransportedItemStack transported = this.beltInventory.getStackAtOffset(offset);
 		// since actual removal occurs a tick later, it's possible to extract a removed item
-		if (transported == null || beltInventory.toRemove.contains(transported))
+		if (transported == null || beltInventory.toRemove.contains(transported) || !resource.matches(transported.stack))
 			return 0;
 
 		int toExtract = (int) Math.min(maxAmount, transported.stack.getCount());
 		this.beltInventory.itemsSnapshotParticipant.updateSnapshots(transaction);
 		transported.stack.shrink(toExtract);
+		if (transported.stack.isEmpty()) {
+			this.beltInventory.getTransportedItems().remove(transported);
+		}
 		return toExtract;
 	}
 

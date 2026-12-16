@@ -43,23 +43,13 @@ public class Flywheel implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		Version version = null;
-		try {
-			version = FabricLoader.getInstance()
-					.getModContainer(ID)
-					.orElseThrow(() -> new IllegalStateException("Could not get the mod container for Flywheel!"))
-					.getMetadata()
-					.getVersion();
-		}catch(IllegalStateException e) {
-		}
-		if(version == null) {
-			ID = "create";
-			version = FabricLoader.getInstance()
-					.getModContainer(ID)
-					.orElseThrow(() -> new IllegalStateException("Could not get the mod container for Flywheel!"))
-					.getMetadata()
-					.getVersion();
-		}
+		Version version = FabricLoader.getInstance()
+				.getModContainer("create_flywheel")
+				.or(() -> FabricLoader.getInstance().getModContainer(ID))
+				.or(() -> FabricLoader.getInstance().getModContainer("create"))
+				.orElseThrow(() -> new IllegalStateException("Could not get the mod container for Flywheel!"))
+				.getMetadata()
+				.getVersion();
 		
 		Flywheel.version = version;
 

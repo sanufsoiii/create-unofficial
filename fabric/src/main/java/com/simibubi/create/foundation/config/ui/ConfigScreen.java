@@ -138,7 +138,7 @@ public abstract class ConfigScreen extends AbstractSimiScreen {
 		}
 
 		float elapsedPartials = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
-		CreateMainMenuScreen.PANORAMA.render(graphics, 0, 0, 1, 1);  //WARNING WARNING 0 0
+		CreateMainMenuScreen.PANORAMA.render(graphics, this.width, this.height, 1.0F, elapsedPartials);
 
 		RenderSystem.enableBlend();
 		RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);

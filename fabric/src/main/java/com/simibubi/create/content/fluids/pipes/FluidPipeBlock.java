@@ -373,10 +373,11 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 		return FluidPipeBlockRotation.transform(state, transform);
 	}
 
+	public static final MapCodec<FluidPipeBlock> CODEC = simpleCodec(FluidPipeBlock::new);
+
 	@Override
 	protected MapCodec<? extends PipeBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 
 }

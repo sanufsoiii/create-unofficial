@@ -51,8 +51,6 @@ public class ContraptionRenderInfo {
 			AbstractContraptionEntity entity = contraption.entity;
 
 			viewProjection.pushPose();
-			
-			viewProjection.setIdentity();
 
 			double x = Mth.lerp(AnimationTickHolder.getPartialTicks(), entity.xOld, entity.getX()) - camX;
 			double y = Mth.lerp(AnimationTickHolder.getPartialTicks(), entity.yOld, entity.getY()) - camY;

@@ -219,6 +219,11 @@ public class AllShapes {
 
 		TRACK_FALLBACK = shape(0, 0, 0, 16, 4, 16).build(),
 
+		CHAIN_CONVEYOR_INTERACTION = shape(-10, 2, 0, 26, 14, 16).add(0, 2, -10, 16, 14, 26)
+			.add(-5, 2, -5, 21, 14, 21)
+			.add(Shapes.block())
+			.build(),
+
 		BASIN_BLOCK_SHAPE = shape(0, 2, 0, 16, 16, 16).erase(2, 2, 2, 14, 16, 14)
 			.add(2, 0, 2, 14, 2, 14)
 			.build(),

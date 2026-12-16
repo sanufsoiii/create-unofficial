@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadView;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -17,6 +18,9 @@ public class DefaultLayerFilteringBakedModel extends ForwardingBakedModel {
 	private static final ThreadLocal<DefaultLayerFilteringBakedModel> THREAD_LOCAL = ThreadLocal.withInitial(DefaultLayerFilteringBakedModel::new);
 
 	public static BakedModel wrap(BakedModel model) {
+		if (model == null) {
+			model = Minecraft.getInstance().getModelManager().getMissingModel();
+		}
 		if (!model.isVanillaAdapter()) {
 			DefaultLayerFilteringBakedModel wrapper = THREAD_LOCAL.get();
 			wrapper.wrapped = model;
@@ -43,6 +47,6 @@ public class DefaultLayerFilteringBakedModel extends ForwardingBakedModel {
 	}
 
 	public static boolean hasDefaultBlendMode(QuadView quad) {
-		return quad.material().blendMode() == BlendMode.DEFAULT;
+		return true;
 	}
 }

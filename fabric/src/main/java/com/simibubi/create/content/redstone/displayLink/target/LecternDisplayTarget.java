@@ -1,5 +1,6 @@
 package com.simibubi.create.content.redstone.displayLink.target;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.simibubi.create.AllDataComponents;
@@ -37,12 +38,13 @@ public class LecternDisplayTarget extends DisplayTarget {
 		if (!book.is(Items.WRITTEN_BOOK))
 			return;
 
-		List<Filterable<Component>> pages = book.get(DataComponents.WRITTEN_BOOK_CONTENT).pages();
+		WrittenBookContent writtenBookContent = book.getOrDefault(DataComponents.WRITTEN_BOOK_CONTENT, WrittenBookContent.EMPTY);
+		List<Filterable<Component>> pages = new ArrayList<>(writtenBookContent.pages());
 
 		boolean changed = false;
 		for (int i = 0; i - line < text.size() && i < 50; i++) {
 			if (pages.size() <= i)
-				pages.add(Filterable.passThrough(i < line ? Component.literal("") : text.get(i - line)));
+				pages.add(Filterable.passThrough(i < line ? Component.empty() : text.get(i - line)));
 
 			else if (i >= line) {
 				if (i - line == 0)
@@ -55,8 +57,7 @@ public class LecternDisplayTarget extends DisplayTarget {
 			changed = true;
 		}
 
-		//book.getTag()
-			//.put("pages", tag);
+		book.set(DataComponents.WRITTEN_BOOK_CONTENT, writtenBookContent.withReplacedPages(pages));
 		lectern.setBook(book);
 
 		if (changed)

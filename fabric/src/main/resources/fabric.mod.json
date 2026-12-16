@@ -1,16 +1,20 @@
 {
   "schemaVersion": 1,
   "id": "create",
-  "version": "6.0.10+1.21.1",
+  "version": "6.0.10.4+1.21.1",
   "name": "Create Reforged",
   "description": "Technology that empowers the player. Unofficial Fabric port for Minecraft 1.21.1.",
   "authors": [
-    "Fabricators of Create",
-    "Creators of Create",
     "sanufsoii"
   ],
+  "contributors": [
+    "The Creators of Create",
+    "simibubi",
+    "Fabricators of Create",
+    "Vlad2509"
+  ],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/create",
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/create-reforged-unofficial",
     "issues": "https://github.com/sanufsoiii/create-unofficial/issues",
     "sources": "https://github.com/sanufsoiii/create-unofficial"
   },
@@ -34,7 +38,6 @@
       "com.simibubi.create.CreateClient"
     ],
     "preLaunch": [
-      "com.llamalad7.mixinextras.MixinExtrasBootstrap::init",
       "com.simibubi.create.foundation.resources.CreateAssetPackFinder::preLaunch"
     ],
     "fabric-datagen": [

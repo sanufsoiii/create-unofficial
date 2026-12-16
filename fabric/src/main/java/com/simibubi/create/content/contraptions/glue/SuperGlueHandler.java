@@ -88,7 +88,7 @@ public class SuperGlueHandler {
 			return;
 
 		SuperGlueEntity entity = new SuperGlueEntity(world, SuperGlueEntity.span(gluePos, gluePos.relative(face)));
-		CustomData compoundnbt = itemstack.has(DataComponents.CUSTOM_DATA) ? null : itemstack.get(DataComponents.CUSTOM_DATA);
+		CustomData compoundnbt = itemstack.get(DataComponents.CUSTOM_DATA);
 		if (compoundnbt != null)
 			EntityType.updateCustomEntityTag(world, placer, entity, compoundnbt);
 

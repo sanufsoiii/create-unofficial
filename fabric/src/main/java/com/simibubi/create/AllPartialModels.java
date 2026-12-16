@@ -127,6 +127,8 @@ public class AllPartialModels {
 			TRACK_TIE = block("track/tie"), GIRDER_SEGMENT_TOP = block("metal_girder/segment_top"),
 			GIRDER_SEGMENT_MIDDLE = block("metal_girder/segment_middle"),
 			GIRDER_SEGMENT_BOTTOM = block("metal_girder/segment_bottom"),
+			CHAIN_CONVEYOR_WHEEL = block("chain_conveyor/wheel"), CHAIN_CONVEYOR_GUARD = block("chain_conveyor/guard"),
+			CHAIN_CONVEYOR_SHAFT = block("chain_conveyor/shaft"),
 
 			TRACK_STATION_OVERLAY = block("track_overlay/station"),
 			TRACK_SIGNAL_OVERLAY = block("track_overlay/signal"),
@@ -197,6 +199,10 @@ public class AllPartialModels {
 	public static final Map<ResourceLocation, Couple<PartialModel>> FOLDING_DOORS = new HashMap<>();
 	public static final List<PartialModel> CONTRAPTION_CONTROLS_INDICATOR = new ArrayList<>();
 
+	public static final Map<ResourceLocation, PartialModel> PACKAGES = new HashMap<>();
+	public static final List<PartialModel> PACKAGES_TO_HIDE_AS = new ArrayList<>();
+	public static final Map<ResourceLocation, PartialModel> PACKAGE_RIGGING = new HashMap<>();
+
 	static {
 		for (FluidTransportBehaviour.AttachmentTypes.ComponentPartials type : FluidTransportBehaviour.AttachmentTypes.ComponentPartials
 				.values()) {
@@ -216,6 +222,15 @@ public class AllPartialModels {
 
 		putFoldingDoor("andesite_door");
 		putFoldingDoor("copper_door");
+
+		for (com.simibubi.create.content.logistics.box.PackageStyles.PackageStyle style : com.simibubi.create.content.logistics.box.PackageStyles.STYLES) {
+			ResourceLocation key = style.getItemId();
+			PartialModel model = new PartialModel(Create.asResource("item/" + key.getPath()));
+			PACKAGES.put(key, model);
+			if (!style.rare())
+				PACKAGES_TO_HIDE_AS.add(model);
+			PACKAGE_RIGGING.put(key, new PartialModel(style.getRiggingModel()));
+		}
 	}
 
 	private static void putFoldingDoor(String path) {

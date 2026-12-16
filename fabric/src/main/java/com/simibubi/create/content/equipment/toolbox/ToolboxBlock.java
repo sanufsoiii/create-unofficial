@@ -51,6 +51,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, IBE<ToolboxBlockEntity> {
 
 	protected final DyeColor color;
+	public static final MapCodec<ToolboxBlock> CODEC = simpleCodec(p -> new ToolboxBlock(p, DyeColor.WHITE));
 
 	public ToolboxBlock(Properties properties, DyeColor color) {
 		super(properties);
@@ -227,8 +228,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	@Override
 	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 
 }

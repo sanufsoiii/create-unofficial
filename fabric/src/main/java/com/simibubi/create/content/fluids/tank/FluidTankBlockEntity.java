@@ -133,6 +133,14 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 			invalidateRenderBoundingBox();
 	}
 
+	@Override
+	public void lazyTick() {
+		super.lazyTick();
+		if (this.isController()) {
+			this.boiler.updateOcclusion(this);
+		}
+	}
+
 	private void onPositionChanged() {
 		removeController(true);
 		lastKnownPos = worldPosition;

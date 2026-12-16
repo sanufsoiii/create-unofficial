@@ -16,11 +16,7 @@ public class SequencedAssemblyItem extends Item {
 	public float getProgress(ItemStack stack) {
 		if (!stack.has(AllDataComponents.SEQUENCED_ASSEMBLY))
 			return 0;
-		CompoundTag tag = stack.get(AllDataComponents.SEQUENCED_ASSEMBLY);
-		if (!tag.contains("SequencedAssembly"))
-			return 0;
-		return tag.getCompound("SequencedAssembly")
-			.getFloat("Progress");
+		return stack.get(AllDataComponents.SEQUENCED_ASSEMBLY).progress();
 	}
 
 	@Override

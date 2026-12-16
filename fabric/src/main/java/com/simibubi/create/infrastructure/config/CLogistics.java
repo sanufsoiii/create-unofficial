@@ -12,6 +12,7 @@ public class CLogistics extends ConfigBase {
 	public final ConfigInt vaultCapacity = i(20, 1, "vaultCapacity", Comments.vaultCapacity);
 	public final ConfigInt brassTunnelTimer = i(10, 1, 10, "brassTunnelTimer", Comments.brassTunnelTimer);
 	public final ConfigBool seatHostileMobs = b(true, "seatHostileMobs", Comments.seatHostileMobs);
+	public final ConfigInt chainConveyorCapacity = i(20, 1, "chainConveyorCapacity", Comments.chainConveyorCapacity);
 
 	@Override
 	public String getName() {
@@ -19,6 +20,7 @@ public class CLogistics extends ConfigBase {
 	}
 
 	private static class Comments {
+		static String chainConveyorCapacity = "The amount of packages a chain conveyor can carry at a time.";
 		static String defaultExtractionTimer =
 			"The amount of ticks a funnel waits between item transferrals, when it is not re-activated by redstone.";
 		static String linkRange = "Maximum possible range in blocks of redstone link connections.";

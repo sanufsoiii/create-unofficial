@@ -230,10 +230,11 @@ public class SteamEngineBlock extends FaceAttachedHorizontalDirectionalBlock
 		return Couple.create(16, 64);
 	}
 
+	public static final MapCodec<SteamEngineBlock> CODEC = simpleCodec(SteamEngineBlock::new);
+
 	@Override
 	protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 
 }

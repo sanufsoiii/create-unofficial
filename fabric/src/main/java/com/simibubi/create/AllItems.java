@@ -24,8 +24,14 @@ import com.simibubi.create.content.equipment.TreeFertilizerItem;
 import com.simibubi.create.content.equipment.armor.AllArmorMaterials;
 import com.simibubi.create.content.equipment.armor.BacktankItem;
 import com.simibubi.create.content.equipment.armor.BacktankItem.BacktankBlockItem;
+import com.simibubi.create.content.equipment.armor.BaseArmorItem;
+import com.simibubi.create.content.equipment.armor.CardboardArmorItem;
 import com.simibubi.create.content.equipment.armor.DivingBootsItem;
 import com.simibubi.create.content.equipment.armor.DivingHelmetItem;
+import com.simibubi.create.content.equipment.tool.AllToolMaterials;
+import com.simibubi.create.content.equipment.tool.CardboardSwordItem;
+import com.simibubi.create.content.equipment.tool.CardboardSwordItemRenderer;
+import net.minecraft.world.item.SwordItem;
 import com.simibubi.create.content.equipment.blueprint.BlueprintItem;
 import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
 import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItemRenderer;
@@ -88,7 +94,21 @@ public class AllItems {
 		POLISHED_ROSE_QUARTZ = ingredient("polished_rose_quartz"), POWDERED_OBSIDIAN = ingredient("powdered_obsidian"),
 		STURDY_SHEET = taggedIngredient("sturdy_sheet", forgeItemTag("plates/obsidian"), PLATES.tag),
 		PROPELLER = ingredient("propeller"), WHISK = ingredient("whisk"), BRASS_HAND = ingredient("brass_hand"),
-		CRAFTER_SLOT_COVER = ingredient("crafter_slot_cover"), ELECTRON_TUBE = ingredient("electron_tube");
+		CRAFTER_SLOT_COVER = ingredient("crafter_slot_cover"), ELECTRON_TUBE = ingredient("electron_tube"),
+		PULP = ingredient("pulp");
+
+	public static final ItemEntry<Item> CARDBOARD = REGISTRATE.item("cardboard", Item::new)
+		.tag(AllItemTags.CARDBOARD_PLATES.tag, PLATES.tag)
+		.register();
+
+	public static final ItemEntry<CardboardSwordItem> CARDBOARD_SWORD =
+		REGISTRATE.item("cardboard_sword", CardboardSwordItem::new)
+			.properties(p -> p.stacksTo(1))
+			.properties(p -> p.attributes(SwordItem.createAttributes(AllToolMaterials.CARDBOARD, 3, 1)))
+			.transform(CreateRegistrate.customRenderedItem(() -> CardboardSwordItemRenderer::new))
+			.model(AssetLookup.itemModelWithPartials())
+			.tag(ItemTags.SWORDS)
+			.register();
 
 	public static final ItemEntry<SequencedAssemblyItem>
 
@@ -327,6 +347,32 @@ public class AllItems {
 			.tag(forgeItemTag("boots"))
 			.register();
 
+	public static final ItemEntry<? extends BaseArmorItem>
+		CARDBOARD_HELMET = REGISTRATE.item("cardboard_helmet", p -> new CardboardArmorItem(ArmorItem.Type.HELMET, p))
+			.properties(p -> p.durability(ArmorItem.Type.HELMET.getDurability(4)))
+			.tag(ItemTags.HEAD_ARMOR)
+			.tag(forgeItemTag("helmets"))
+			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
+			.register(),
+		CARDBOARD_CHESTPLATE = REGISTRATE.item("cardboard_chestplate", p -> new CardboardArmorItem(ArmorItem.Type.CHESTPLATE, p))
+			.properties(p -> p.durability(ArmorItem.Type.CHESTPLATE.getDurability(4)))
+			.tag(ItemTags.CHEST_ARMOR)
+			.tag(forgeItemTag("chestplates"))
+			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
+			.register(),
+		CARDBOARD_LEGGINGS = REGISTRATE.item("cardboard_leggings", p -> new CardboardArmorItem(ArmorItem.Type.LEGGINGS, p))
+			.properties(p -> p.durability(ArmorItem.Type.LEGGINGS.getDurability(4)))
+			.tag(ItemTags.LEG_ARMOR)
+			.tag(forgeItemTag("leggings"))
+			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
+			.register(),
+		CARDBOARD_BOOTS = REGISTRATE.item("cardboard_boots", p -> new CardboardArmorItem(ArmorItem.Type.BOOTS, p))
+			.properties(p -> p.durability(ArmorItem.Type.BOOTS.getDurability(4)))
+			.tag(ItemTags.FOOT_ARMOR)
+			.tag(forgeItemTag("boots"))
+			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "item.create.cardboard_armor"))
+			.register();
+
 	public static final ItemEntry<SandPaperItem> SAND_PAPER = REGISTRATE.item("sand_paper", SandPaperItem::new)
 		.transform(CreateRegistrate.customRenderedItem(() -> SandPaperItemRenderer::new))
 		.tag(AllTags.AllItemTags.SANDPAPER.tag)
@@ -399,6 +445,21 @@ public class AllItems {
 			.register();
 
 	// Logistics
+
+	static {
+		boolean rareCreated = false;
+		boolean normalCreated = false;
+		for (com.simibubi.create.content.logistics.box.PackageStyles.PackageStyle style : com.simibubi.create.content.logistics.box.PackageStyles.STYLES) {
+			com.tterrag.registrate.builders.ItemBuilder<com.simibubi.create.content.logistics.box.PackageItem, CreateRegistrate> packageItem = com.simibubi.create.foundation.data.BuilderTransformers.packageItem(style);
+
+			if (rareCreated && style.rare() || normalCreated && !style.rare())
+				packageItem.setData(com.tterrag.registrate.providers.ProviderType.LANG, com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop());
+
+			rareCreated |= style.rare();
+			normalCreated |= !style.rare();
+			packageItem.register();
+		}
+	}
 
 	public static final ItemEntry<FilterItem> FILTER = REGISTRATE.item("filter", FilterItem::regular)
 		.lang("List Filter")

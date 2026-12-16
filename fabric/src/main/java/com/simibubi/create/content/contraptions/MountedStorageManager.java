@@ -92,12 +92,27 @@ public class MountedStorageManager {
 
 	public void read(CompoundTag nbt, Map<BlockPos, BlockEntity> presentBlockEntities, boolean clientPacket) {
 		storage.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("Storage", Tag.TAG_COMPOUND), c -> storage
-			.put(NbtFixer.readBlockPos(c, "Pos"), MountedStorage.deserialize(c.getCompound("Data"))));
-
 		fluidStorage.clear();
-		NBTHelper.iterateCompoundList(nbt.getList("FluidStorage", Tag.TAG_COMPOUND), c -> fluidStorage
-			.put(NbtFixer.readBlockPos(c, "Pos"), MountedFluidStorage.deserialize(c.getCompound("Data"))));
+
+		if (nbt.contains("items", Tag.TAG_LIST)) {
+			NBTHelper.iterateCompoundList(nbt.getList("items", Tag.TAG_COMPOUND), c -> {
+				BlockPos pos = NbtFixer.readBlockPos(c, c.contains("pos") ? "pos" : "Pos");
+				storage.put(pos, MountedStorage.deserializeModern(c.getCompound("storage")));
+			});
+		} else if (nbt.contains("Storage", Tag.TAG_LIST)) {
+			NBTHelper.iterateCompoundList(nbt.getList("Storage", Tag.TAG_COMPOUND), c -> storage
+				.put(NbtFixer.readBlockPos(c, "Pos"), MountedStorage.deserialize(c.getCompound("Data"))));
+		}
+
+		if (nbt.contains("fluids", Tag.TAG_LIST)) {
+			NBTHelper.iterateCompoundList(nbt.getList("fluids", Tag.TAG_COMPOUND), c -> {
+				BlockPos pos = NbtFixer.readBlockPos(c, c.contains("pos") ? "pos" : "Pos");
+				fluidStorage.put(pos, MountedFluidStorage.deserializeModern(c.getCompound("storage")));
+			});
+		} else if (nbt.contains("FluidStorage", Tag.TAG_LIST)) {
+			NBTHelper.iterateCompoundList(nbt.getList("FluidStorage", Tag.TAG_COMPOUND), c -> fluidStorage
+				.put(NbtFixer.readBlockPos(c, "Pos"), MountedFluidStorage.deserialize(c.getCompound("Data"))));
+		}
 
 		if (clientPacket && presentBlockEntities != null)
 			bindTanks(presentBlockEntities);
@@ -137,30 +152,47 @@ public class MountedStorageManager {
 
 	public void write(CompoundTag nbt, boolean clientPacket) {
 		ListTag storageNBT = new ListTag();
-		if (!clientPacket)
+		ListTag itemsNBT = new ListTag();
+		if (!clientPacket) {
 			for (BlockPos pos : storage.keySet()) {
-				CompoundTag c = new CompoundTag();
 				MountedStorage mountedStorage = storage.get(pos);
 				if (!mountedStorage.isValid())
 					continue;
+				CompoundTag c = new CompoundTag();
 				c.put("Pos", NbtUtils.writeBlockPos(pos));
 				c.put("Data", mountedStorage.serialize());
 				storageNBT.add(c);
+
+				CompoundTag cModern = new CompoundTag();
+				cModern.put("pos", NbtUtils.writeBlockPos(pos));
+				cModern.put("storage", mountedStorage.serializeModern());
+				itemsNBT.add(cModern);
 			}
+		}
 
 		ListTag fluidStorageNBT = new ListTag();
+		ListTag fluidsNBT = new ListTag();
 		for (BlockPos pos : fluidStorage.keySet()) {
-			CompoundTag c = new CompoundTag();
 			MountedFluidStorage mountedStorage = fluidStorage.get(pos);
 			if (!mountedStorage.isValid())
 				continue;
+			CompoundTag c = new CompoundTag();
 			c.put("Pos", NbtUtils.writeBlockPos(pos));
 			c.put("Data", mountedStorage.serialize());
 			fluidStorageNBT.add(c);
+
+			CompoundTag cModern = new CompoundTag();
+			cModern.put("pos", NbtUtils.writeBlockPos(pos));
+			cModern.put("storage", mountedStorage.serializeModern());
+			fluidsNBT.add(cModern);
 		}
 
 		nbt.put("Storage", storageNBT);
 		nbt.put("FluidStorage", fluidStorageNBT);
+		if (!itemsNBT.isEmpty())
+			nbt.put("items", itemsNBT);
+		if (!fluidsNBT.isEmpty())
+			nbt.put("fluids", fluidsNBT);
 	}
 
 	public void removeStorageFromWorld() {

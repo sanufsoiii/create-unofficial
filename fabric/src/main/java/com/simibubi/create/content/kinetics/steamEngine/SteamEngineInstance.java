@@ -55,26 +55,26 @@ public class SteamEngineInstance extends BlockEntityInstance<SteamEngineBlockEnt
 			axis = KineticBlockEntityRenderer.getRotationAxisOf(shaft);
 
 		boolean roll90 = facingAxis.isHorizontal() && axis == Axis.Y || facingAxis.isVertical() && axis == Axis.Z;
-		float sine = Mth.sin(angle);
-		float sine2 = Mth.sin(angle - Mth.HALF_PI);
-		float piston = ((1 - sine) / 4) * 24 / 16f;
+		float piston = 0.375F * Mth.sin(angle) - Mth.sqrt(Mth.square(0.875F) - Mth.square(0.375F) * Mth.square(Mth.cos(angle)));
+		float distance = Mth.sqrt(Mth.square(piston - 0.375F * Mth.sin(angle)));
+		float angle2 = (float) Math.acos(distance / 0.875F) * (Mth.cos(angle) >= 0.0F ? 1.0F : -1.0F);
 
 		transformed(this.piston, facing, roll90)
-			.translate(0, piston, 0);
+			.translate(0, piston + 1.25F, 0);
 
 		transformed(linkage, facing, roll90)
 			.centre()
 			.translate(0, 1, 0)
 			.unCentre()
-			.translate(0, piston, 0)
-			.translate(0, 4 / 16f, 8 / 16f)
-			.rotateX(sine2 * 23f)
-			.translate(0, -4 / 16f, -8 / 16f);
+			.translate(0, piston + 1.25F, 0)
+			.translate(0, 0.25F, 0.5F)
+			.rotateXRadians(angle2)
+			.translate(0, -0.25F, -0.5F);
 
 		transformed(connector, facing, roll90)
 			.translate(0, 2, 0)
 			.centre()
-			.rotateXRadians(-angle + Mth.HALF_PI)
+			.rotateXRadians(-(angle + 1.5707964F))
 			.unCentre();
 	}
 

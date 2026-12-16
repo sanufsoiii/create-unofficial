@@ -383,7 +383,7 @@ public class TransferUtil {
 	}
 
 	/** @see TransferUtil#extractAnyFluid(Storage, long) */
-	public static ItemStack extractAnyItem(Storage<ItemVariant> storage, long maxAmount, Transaction tx) {
+	public static ItemStack extractAnyItem(Storage<ItemVariant> storage, long maxAmount, TransactionContext tx) {
 		if (!storage.supportsExtraction())
 			return ItemStack.EMPTY;
 		int max = (int) Math.min(Integer.MAX_VALUE, maxAmount);

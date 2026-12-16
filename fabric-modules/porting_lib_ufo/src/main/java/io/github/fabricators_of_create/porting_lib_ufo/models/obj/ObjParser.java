@@ -172,11 +172,10 @@ public class ObjParser {
 				case "g": {
 					String name = line[1];
 					if (objAboveGroup) {
-						currentObject = model.new ModelObject(currentGroup.name() + "/" + name);
-						currentGroup.parts.put(name, currentObject);
+						String objName = currentGroup.name() + "/" + name;
+						currentObject = currentGroup.parts.computeIfAbsent(name, k -> model.new ModelObject(objName));
 					} else {
-						currentGroup = model.new ModelGroup(name);
-						model.parts.put(name, currentGroup);
+						currentGroup = model.parts.computeIfAbsent(name, k -> model.new ModelGroup(k));
 						currentObject = null;
 					}
 					// Start new mesh
@@ -189,12 +188,11 @@ public class ObjParser {
 					if (objAboveGroup || currentGroup == null) {
 						objAboveGroup = true;
 
-						currentGroup = model.new ModelGroup(name);
-						model.parts.put(name, currentGroup);
+						currentGroup = model.parts.computeIfAbsent(name, k -> model.new ModelGroup(k));
 						currentObject = null;
 					} else {
-						currentObject = model.new ModelObject(currentGroup.name() + "/" + name);
-						currentGroup.parts.put(name, currentObject);
+						String objName = currentGroup.name() + "/" + name;
+						currentObject = currentGroup.parts.computeIfAbsent(name, k -> model.new ModelObject(objName));
 					}
 					// Start new mesh
 					currentMesh = null;

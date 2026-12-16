@@ -164,14 +164,16 @@ public class AllFanProcessingTypes {
 		public boolean canProcess(ItemStack stack, Level level) {
 			//RECIPE_WRAPPER.setItem(0, stack);
 			Optional<RecipeHolder<SmeltingRecipe>> smeltingRecipe = level.getRecipeManager()
-				.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level);
+				.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 
 			if (smeltingRecipe.isPresent())
 				return true;
 
 			//RECIPE_WRAPPER.setItem(0, stack);
 			Optional<RecipeHolder<BlastingRecipe>> blastingRecipe = level.getRecipeManager()
-				.getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(stack), level);
+				.getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 
 			if (blastingRecipe.isPresent())
 				return true;
@@ -184,16 +186,19 @@ public class AllFanProcessingTypes {
 		public List<ItemStack> process(ItemStack stack, Level level) {
 			//RECIPE_WRAPPER.setItem(0, stack);
 			Optional<RecipeHolder<SmokingRecipe>> smokingRecipe = level.getRecipeManager()
-				.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level);
+				.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 
 			//RECIPE_WRAPPER.setItem(0, stack);
 			Optional<RecipeHolder<SmeltingRecipe>> smeltingRecipe = level.getRecipeManager()
-				.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level);
+				.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 			AbstractCookingRecipe acr = null;
 			if (!smeltingRecipe.isPresent()) {
 				//RECIPE_WRAPPER.setItem(0, stack);
 				Optional<RecipeHolder<BlastingRecipe>> blastingRecipe = level.getRecipeManager()
-						.getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(stack), level);
+						.getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(stack), level)
+						.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 				if(blastingRecipe.isPresent()) {
 					acr = blastingRecipe.get().value();
 				}
@@ -396,7 +401,8 @@ public class AllFanProcessingTypes {
 		public boolean canProcess(ItemStack stack, Level level) {
 			//RECIPE_WRAPPER.setItem(0, stack);
 			Optional<RecipeHolder<SmokingRecipe>> recipe = level.getRecipeManager()
-				.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level);
+				.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 			return recipe.isPresent();
 		}
 
@@ -405,7 +411,8 @@ public class AllFanProcessingTypes {
 		public List<ItemStack> process(ItemStack stack, Level level) {
 			//RECIPE_WRAPPER.setItem(0, stack);
 			Optional<RecipeHolder<SmokingRecipe>> smokingRecipe = level.getRecipeManager()
-				.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level);
+				.getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
+				.filter(AllRecipeTypes.CAN_BE_AUTOMATED);
 
 			if (smokingRecipe.isPresent())
 				return RecipeApplier.applyRecipeOn(level, stack, smokingRecipe.get().value());

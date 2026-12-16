@@ -189,7 +189,8 @@ public class WaterWheelStructuralBlock extends DirectionalBlock implements IWren
 	}
 
 	@Override
-	public boolean addDestroyEffects(BlockState state, ClientLevel Level, BlockPos pos, ParticleEngine manager) {
+	@Environment(EnvType.CLIENT)
+	public boolean addDestroyEffects(BlockState state, ClientLevel level, BlockPos pos, ParticleEngine manager) {
 		return true;
 	}
 
@@ -223,10 +224,11 @@ public class WaterWheelStructuralBlock extends DirectionalBlock implements IWren
 		return stillValid(level, pos, state, false) ? getMaster(level, pos, state) : pos;
 	}
 
+	public static final MapCodec<WaterWheelStructuralBlock> CODEC = simpleCodec(WaterWheelStructuralBlock::new);
+
 	@Override
 	protected MapCodec<? extends DirectionalBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 
 }

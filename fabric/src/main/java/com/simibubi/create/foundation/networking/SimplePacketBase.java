@@ -51,11 +51,11 @@ public abstract class SimplePacketBase implements C2SPacket, S2CPacket {
 
 		@Nullable
 		public ServerPlayer getSender() {
-			return (ServerPlayer)sender();
+			return sender() instanceof ServerPlayer sp ? sp : null;
 		}
 
 		public NetworkDirection getDirection() {
-			return sender() == null ? NetworkDirection.PLAY_TO_SERVER : NetworkDirection.PLAY_TO_CLIENT;
+			return sender() instanceof ServerPlayer ? NetworkDirection.PLAY_TO_SERVER : NetworkDirection.PLAY_TO_CLIENT;
 		}
 	}
 }

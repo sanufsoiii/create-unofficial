@@ -28,6 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public class ToggleLatchBlock extends AbstractDiodeBlock implements ConnectableRedstoneBlock {
 
 	public static BooleanProperty POWERING = BooleanProperty.create("powering");
+	public static final MapCodec<ToggleLatchBlock> CODEC = simpleCodec(ToggleLatchBlock::new);
 
 	public ToggleLatchBlock(Properties properties) {
 		super(properties);
@@ -111,8 +112,7 @@ public class ToggleLatchBlock extends AbstractDiodeBlock implements ConnectableR
 
 	@Override
 	protected MapCodec<? extends DiodeBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 
 }

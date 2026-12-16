@@ -294,7 +294,7 @@ public class RotationPropagator {
 				}
 			}
 
-			if (neighbourTE.getTheoreticalSpeed() == newSpeed)
+			if (Math.abs(neighbourTE.getTheoreticalSpeed() - newSpeed) <= 1.0E-4F)
 				continue;
 
 			float prevSpeed = neighbourTE.getSpeed();

@@ -47,16 +47,10 @@ public abstract class EntityMixin implements EntityExtensions {
 
 	@Inject(at = @At("TAIL"), method = "<init>")
 	public void port_lib$entityInit(EntityType<?> entityType, Level world, CallbackInfo ci) {
-		// Do not call the virtual getDimensions here: this hook runs while Entity's constructor is
-		// still on the stack, before subclass fields (LivingEntity#attributes in particular) exist.
-		// Other mods mix into getDimensions and read those fields, which caused an NPE on entity
-		// creation with Additional Entity Attributes installed. The dimensions field is already
-		// initialized by this point and cannot dispatch into subclass code.
 		EntityDimensions dims = this.dimensions;
-		if (dims == null) {
-			return;
+		if (dims != null) {
+			EntityEvents.EYE_HEIGHT.invoker().onEntitySize((Entity) (Object) this, dims.eyeHeight());
 		}
-		EntityEvents.EYE_HEIGHT.invoker().onEntitySize((Entity) (Object) this, dims.eyeHeight());
 	}
 
 	@WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;eyeHeight()F"))

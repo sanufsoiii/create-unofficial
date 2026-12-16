@@ -6,5 +6,5 @@ import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 
 @ApiStatus.Internal
 public interface BlockModelExtensions {
-	void port_lib$setRenderMaterial(RenderMaterial material);
+	void port_lib_ufo$setRenderMaterial(RenderMaterial material);
 }

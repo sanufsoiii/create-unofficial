@@ -4,6 +4,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.minecraft.resources.ResourceLocation;
 
 public record FluidData(String translationKey, int light) {
@@ -14,7 +15,9 @@ public record FluidData(String translationKey, int light) {
 
 	public static RenderHandlerFactory createDefaultHandler() {
 		return (stillTexture, flowingTexture) -> {
-			return new LazyFluidRenderHandler(stillTexture, flowingTexture, flowingTexture, -1);
+			final LazyFluidRenderHandler handler = new LazyFluidRenderHandler(stillTexture, flowingTexture,
+					flowingTexture, -1);
+			return handler;
 		};
 	}
 

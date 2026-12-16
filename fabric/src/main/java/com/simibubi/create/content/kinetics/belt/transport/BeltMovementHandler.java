@@ -7,6 +7,7 @@ import static net.minecraft.world.entity.MoverType.SELF;
 import java.util.List;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.equipment.armor.CardboardArmorHandler;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltPart;
@@ -61,7 +62,7 @@ public class BeltMovementHandler {
 	public static boolean canBeTransported(Entity entity) {
 		if (!entity.isAlive())
 			return false;
-		if (entity instanceof Player && ((Player) entity).isShiftKeyDown())
+		if (entity instanceof Player p && p.isShiftKeyDown() && !CardboardArmorHandler.testForStealth(entity))
 			return false;
 		return true;
 	}

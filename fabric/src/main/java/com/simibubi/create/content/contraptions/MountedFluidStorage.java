@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -139,6 +140,53 @@ public class MountedFluidStorage {
 				.saveOptional(Create.getRegistryAccess(), new CompoundTag()));
 		}
 		return tag;
+	}
+
+	public CompoundTag serializeModern() {
+		if (!valid)
+			return null;
+		CompoundTag storage = new CompoundTag();
+		if (tank instanceof CreativeSmartFluidTank) {
+			storage.putString("type", "create:creative_fluid_tank");
+			CompoundTag value = new CompoundTag();
+			value.put("fluid", (CompoundTag) tank.getFluid().saveOptional(Create.getRegistryAccess(), new CompoundTag()));
+			value.putInt("capacity", (int) tank.getCapacity());
+			storage.put("value", value);
+			return storage;
+		}
+
+		storage.putString("type", "create:fluid_tank");
+		storage.putInt("capacity", (int) tank.getCapacity());
+		storage.put("fluid", (CompoundTag) tank.getFluid().saveOptional(Create.getRegistryAccess(), new CompoundTag()));
+		return storage;
+	}
+
+	public static MountedFluidStorage deserializeModern(CompoundTag storageTag) {
+		MountedFluidStorage storage = new MountedFluidStorage(null);
+		if (storageTag == null)
+			return storage;
+
+		String type = storageTag.getString("type");
+		CompoundTag data = storageTag;
+		if (storageTag.contains("value", Tag.TAG_COMPOUND)) {
+			data = storageTag.getCompound("value");
+		}
+
+		int capacity = data.contains("capacity") ? data.getInt("capacity") : data.getInt("Capacity");
+		storage.valid = true;
+
+		CompoundTag fluidTag = data.contains("fluid", Tag.TAG_COMPOUND) ? data.getCompound("fluid") : data.getCompound("Fluid");
+		FluidStack fluid = FluidStack.parseOptional(Create.getRegistryAccess(), fluidTag);
+
+		if ("create:creative_fluid_tank".equals(type) || data.contains("Bottomless")) {
+			CreativeSmartFluidTank creativeSmartFluidTank = new CreativeSmartFluidTank(capacity, $ -> {});
+			creativeSmartFluidTank.setContainedFluid(fluid);
+			storage.tank = creativeSmartFluidTank;
+		} else {
+			storage.tank = new SmartFluidTank(capacity, storage::onFluidStackChanged);
+			storage.tank.setFluid(fluid);
+		}
+		return storage;
 	}
 
 	public static MountedFluidStorage deserialize(CompoundTag nbt) {

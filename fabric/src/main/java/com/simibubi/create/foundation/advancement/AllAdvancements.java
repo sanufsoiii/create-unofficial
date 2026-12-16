@@ -607,6 +607,11 @@ public class AllAdvancements implements DataProvider {
 			.after(SIGNAL)
 			.special(SECRET)),
 
+		CARDBOARD_ARMOR = create("cardboard_armor", b -> b.icon(AllItems.CARDBOARD_CHESTPLATE)
+			.title("Full Stealth")
+			.description("Sneak around in full Cardboard Armor")
+			.after(ROOT)),
+
 		//
 		END = null;
 

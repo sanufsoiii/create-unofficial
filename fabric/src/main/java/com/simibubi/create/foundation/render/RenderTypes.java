@@ -140,6 +140,22 @@ public class RenderTypes extends RenderStateShard {
 		return FLUID;
 	}
 
+	private static final java.util.function.Function<ResourceLocation, RenderType> CHAIN = net.minecraft.Util.memoize((location) -> {
+		return RenderTypeAccessor.port_lib$create("chain_conveyor_chain", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 256, false,
+			true, RenderType.CompositeState.builder()
+				.setShaderState(RENDERTYPE_CUTOUT_MIPPED_SHADER)
+				.setTextureState(new RenderStateShard.TextureStateShard(location, false, true))
+				.setTransparencyState(NO_TRANSPARENCY)
+				.setWriteMaskState(COLOR_DEPTH_WRITE)
+				.setLightmapState(LIGHTMAP)
+				.setOverlayState(OVERLAY)
+				.createCompositeState(false));
+	});
+
+	public static RenderType chain(ResourceLocation pLocation) {
+		return CHAIN.apply(pLocation);
+	}
+
 	private static String createLayerName(String name) {
 		return Create.ID + ":" + name;
 	}

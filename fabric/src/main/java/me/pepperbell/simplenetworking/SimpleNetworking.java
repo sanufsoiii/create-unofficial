@@ -63,10 +63,13 @@ public class SimpleNetworking implements ModInitializer {
 
 		@Override
 		public void receive(SimplePayloadC2S payload, ServerPlayNetworking.Context context) {
+			if (!channels.containsKey(payload.chanel)) {
+				Create.LOGGER.error("Invalid channel name in SimpleNetworking: {}", payload.chanel);
+				return;
+			}
 			RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), Create.getRegistryAccess());
 			buf.writeBytes(payload.data);
 			buf.readerIndex(0);
-			if(!channels.containsKey(payload.chanel)) throw new IllegalStateException("Invalid channel name in SimpleNetworking: "+payload.chanel);
 			channels.get(payload.chanel).receiveC2S(buf, context);
 		}
 	}

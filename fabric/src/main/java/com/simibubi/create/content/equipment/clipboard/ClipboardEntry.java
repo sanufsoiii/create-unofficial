@@ -44,9 +44,10 @@ public class ClipboardEntry {
 		List<List<ClipboardEntry>> pages = ClipboardEntry.readAll(heldItem);
 		if (pages.isEmpty())
 			return new ArrayList<>();
-		int page = heldItem.has(AllDataComponents.CLIPBOARD_EDITING) ? 0
-			: Math.min(heldItem.get(AllDataComponents.CLIPBOARD_EDITING)
-				.getInt("PreviouslyOpenedPage"), pages.size() - 1);
+		int page = heldItem.has(AllDataComponents.CLIPBOARD_EDITING)
+			? Math.max(0, Math.min(heldItem.get(AllDataComponents.CLIPBOARD_EDITING)
+				.getInt("PreviouslyOpenedPage"), pages.size() - 1))
+			: 0;
 		List<ClipboardEntry> entries = pages.get(page);
 		return entries;
 	}

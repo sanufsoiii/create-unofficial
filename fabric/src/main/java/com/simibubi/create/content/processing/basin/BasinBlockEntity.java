@@ -197,7 +197,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		behaviours.add(inputTank);
 		behaviours.add(outputTank);
 
-		fluidCapability = new CombinedTankWrapper(inputTank.getCapability(), outputTank.getCapability());
+		fluidCapability = new CombinedTankWrapper(outputTank.getCapability(), inputTank.getCapability());
 	}
 
 	@Override

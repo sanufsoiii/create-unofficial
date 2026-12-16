@@ -186,7 +186,7 @@ public class PlacementHelpers {
 
 		Vec3 norm = target.normalize();
 		Vec3 ref = new Vec3(0, 1, 0);
-		float targetAngle = AngleHelper.deg(Math.acos(norm.dot(ref)));
+		float targetAngle = AngleHelper.deg(-Math.acos(norm.dot(ref)));
 
 		if (norm.x < 0)
 			targetAngle = 360 - targetAngle;
@@ -203,12 +203,13 @@ public class PlacementHelpers {
 		float length = 10;
 
 		CClient.PlacementIndicatorSetting mode = AllConfigs.client().placementIndicator.get();
+		if (mode == CClient.PlacementIndicatorSetting.NONE)
+			return;
 		PoseStack ms = graphics.pose();
-		if (mode == CClient.PlacementIndicatorSetting.TEXTURE) {
-			textured(ms, centerX, centerY, a, snappedAngle);
-		} else {
+		if (mode == CClient.PlacementIndicatorSetting.TRIANGLE)
 			fadedArrow(ms, centerX, centerY, r, g, b, a, length, snappedAngle);
-		}
+		else if (mode == CClient.PlacementIndicatorSetting.TEXTURE)
+			textured(ms, centerX, centerY, a, snappedAngle);
 	}
 
 	private static void fadedArrow(PoseStack ms, float centerX, float centerY, float r, float g, float b, float a,
@@ -267,7 +268,51 @@ public class PlacementHelpers {
 
 	@Environment(EnvType.CLIENT)
 	public static void textured(PoseStack ms, float centerX, float centerY, float alpha, float snappedAngle) {
-		fadedArrow(ms, centerX, centerY, .8f, .8f, .8f, alpha, 10f, snappedAngle);
+		AllGuiTextures.PLACEMENT_INDICATOR_SHEET.bind();
+		RenderSystem.enableDepthTest();
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+
+		ms.pushPose();
+		ms.translate(centerX, centerY, 50);
+		float scale = AllConfigs.client().indicatorScale.get()
+			.floatValue() * .75f;
+		ms.scale(scale, scale, 1);
+		ms.scale(12, 12, 1);
+
+		float index = snappedAngle / 22.5f;
+		float tex_size = 16f / 256f;
+
+		float tx = 0;
+		float ty = index * tex_size;
+		float tw = 1f;
+		float th = tex_size;
+
+		Tesselator tessellator = Tesselator.getInstance();
+		BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+
+		Matrix4f mat = ms.last()
+			.pose();
+		buffer.addVertex(mat, -1, -1, 0)
+			.setColor(1f, 1f, 1f, alpha)
+			.setUv(tx, ty);
+		buffer.addVertex(mat, -1, 1, 0)
+			.setColor(1f, 1f, 1f, alpha)
+			.setUv(tx, ty + th);
+		buffer.addVertex(mat, 1, 1, 0)
+			.setColor(1f, 1f, 1f, alpha)
+			.setUv(tx + tw, ty + th);
+		buffer.addVertex(mat, 1, -1, 0)
+			.setColor(1f, 1f, 1f, alpha)
+			.setUv(tx + tw, ty);
+
+		MeshData data = buffer.build();
+		if (data != null)
+			BufferUploader.drawWithShader(data);
+
+		RenderSystem.disableBlend();
+		ms.popPose();
 	}
 
 }

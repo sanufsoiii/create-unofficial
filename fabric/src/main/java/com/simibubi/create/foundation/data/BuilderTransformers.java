@@ -51,6 +51,7 @@ import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import io.github.fabricators_of_create.porting_lib_ufo.models.generators.ConfiguredModel;
 import io.github.fabricators_of_create.porting_lib_ufo.models.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib_ufo.tags.Tags;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
@@ -464,6 +465,42 @@ public class BuilderTransformers {
 			.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + c.getName())))
 			.tag(AllItemTags.CONTRAPTION_CONTROLLED.tag)
 			.build();
+	}
+
+	public static com.tterrag.registrate.builders.ItemBuilder<com.simibubi.create.content.logistics.box.PackageItem, CreateRegistrate> packageItem(com.simibubi.create.content.logistics.box.PackageStyles.PackageStyle style) {
+		String size = "_" + style.width() + "x" + style.height();
+		return Create.REGISTRATE.item(style.getItemId()
+				.getPath(), p -> new com.simibubi.create.content.logistics.box.PackageItem(p, style))
+			.properties(p -> p.stacksTo(1))
+			.tag(AllItemTags.PACKAGES.tag)
+			.model((c, p) -> {
+				if (style.rare())
+					p.withExistingParent(c.getName(), p.modLoc("item/package/custom" + size))
+						.texture("2", p.modLoc("item/package/" + style.type()));
+				else
+					p.withExistingParent(c.getName(), p.modLoc("item/package/" + style.type() + size));
+			})
+			.lang((style.rare() ? "Rare"
+				: style.type()
+				.substring(0, 1)
+				.toUpperCase(java.util.Locale.ROOT)
+				+ style.type()
+				.substring(1))
+				+ " Package");
+	}
+
+	public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> palettesIronBlock() {
+		return b -> b.initialProperties(SharedProperties::softMetal)
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+				.sound(SoundType.NETHERITE_BLOCK)
+				.requiresCorrectToolForDrops())
+			.transform(pickaxeOnly())
+			.blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
+				.cubeColumn(c.getName(), p.modLoc("block/" + c.getName()), p.modLoc("block/" + c.getName() + "_top"))))
+			.tag(AllBlockTags.WRENCH_PICKUP.tag)
+			.recipe((c, p) -> p.stonecutting(DataIngredient.tag(Tags.Items.INGOTS_IRON), RecipeCategory.BUILDING_BLOCKS,
+				c::get, 2))
+			.simpleItem();
 	}
 
 }

@@ -59,7 +59,14 @@ public class AllEntityTypes {
 	public static final EntityEntry<SeatEntity> SEAT = register("seat", SeatEntity::new, () -> SeatEntity.Render::new,
 		MobCategory.MISC, 5, Integer.MAX_VALUE, false, true, SeatEntity::build).register();
 
-	//
+	public static final EntityEntry<com.simibubi.create.content.logistics.box.PackageEntity> PACKAGE = register("package",
+		com.simibubi.create.content.logistics.box.PackageEntity::new, () -> com.simibubi.create.content.logistics.box.PackageRenderer::new,
+		MobCategory.MISC, 10, 3, true, false, com.simibubi.create.content.logistics.box.PackageEntity::build).register();
+
+	public static void registerAttributes() {
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(PACKAGE.get(),
+			com.simibubi.create.content.logistics.box.PackageEntity.createPackageAttributes());
+	}
 
 	private static <T extends Entity> CreateEntityBuilder<T, ?> contraption(String name, EntityFactory<T> factory,
 		NonNullSupplier<NonNullFunction<EntityRendererProvider.Context, EntityRenderer<? super T>>> renderer, int range,

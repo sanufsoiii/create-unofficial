@@ -102,6 +102,7 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 	public MaterialChecklist checklist;
 
 	// Gui information
+	public int remainingFuel;
 	public float fuelLevel;
 	public float bookPrintingProgress;
 	public float schematicProgress;
@@ -169,7 +170,13 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		statusMsg = compound.getString("Status");
 		schematicProgress = compound.getFloat("Progress");
 		bookPrintingProgress = compound.getFloat("PaperProgress");
-		fuelLevel = compound.getFloat("Fuel");
+		if (compound.contains("RemainingFuel")) {
+			remainingFuel = compound.getInt("RemainingFuel");
+			fuelLevel = getShotsPerGunpowder() > 0 ? (float) remainingFuel / getShotsPerGunpowder() : (hasCreativeCrate ? 1.0f : 0.0f);
+		} else {
+			fuelLevel = compound.getFloat("Fuel");
+			remainingFuel = (int) (fuelLevel * getShotsPerGunpowder());
+		}
 		String stateString = compound.getString("State");
 		state = stateString.isEmpty() ? State.STOPPED : State.valueOf(compound.getString("State"));
 		blocksPlaced = compound.getInt("AmountPlaced");
@@ -243,7 +250,8 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		// Gui information
 		compound.putFloat("Progress", schematicProgress);
 		compound.putFloat("PaperProgress", bookPrintingProgress);
-		compound.putFloat("Fuel", fuelLevel);
+		compound.putInt("RemainingFuel", remainingFuel);
+		compound.putFloat("Fuel", hasCreativeCrate ? 1.0f : (getShotsPerGunpowder() > 0 ? (float) remainingFuel / getShotsPerGunpowder() : 0));
 		compound.putString("Status", statusMsg);
 		compound.putString("State", state.name());
 		compound.putInt("AmountPlaced", blocksPlaced);
@@ -335,7 +343,7 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 			return;
 		}
 
-		if (state == State.PAUSED && !positionNotLoaded && missingItem == null && fuelLevel > getFuelUsageRate())
+		if (state == State.PAUSED && !positionNotLoaded && missingItem == null && (remainingFuel > 0 || hasCreativeCrate))
 			return;
 
 		// Initialize Printer
@@ -351,12 +359,15 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		}
 
 		// Check Fuel
-		if (fuelLevel <= 0 && !hasCreativeCrate) {
-			fuelLevel = 0;
-			state = State.PAUSED;
-			statusMsg = "noGunpowder";
-			sendUpdate = true;
-			return;
+		if (remainingFuel <= 0 && !hasCreativeCrate) {
+			refillFuelIfPossible();
+			if (remainingFuel <= 0) {
+				fuelLevel = 0;
+				state = State.PAUSED;
+				statusMsg = "noGunpowder";
+				sendUpdate = true;
+				return;
+			}
 		}
 
 		if (hasCreativeCrate) {
@@ -438,13 +449,16 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		});
 
 		printerCooldown = config().schematicannonDelay.get();
-		fuelLevel -= getFuelUsageRate();
+		if (!hasCreativeCrate) {
+			remainingFuel--;
+			fuelLevel = getShotsPerGunpowder() > 0 ? (float) remainingFuel / getShotsPerGunpowder() : 0;
+		}
 		sendUpdate = true;
 		missingItem = null;
 	}
 
 	public double getFuelUsageRate() {
-		return hasCreativeCrate ? 0 : config().schematicannonFuelUsage.get() / 100f;
+		return hasCreativeCrate ? 0 : (getShotsPerGunpowder() > 0 ? 1.0 / getShotsPerGunpowder() : 0);
 	}
 
 	protected void initializePrinter(ItemStack blueprint) {
@@ -650,28 +664,37 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
 		flyingBlocks.removeAll(toRemove);
 	}
 
+	public int getShotsPerGunpowder() {
+		return hasCreativeCrate ? 0 : config().schematicannonShotsPerGunpowder.get();
+	}
+
 	protected void refillFuelIfPossible() {
 		if (hasCreativeCrate)
 			return;
-		if (1 - fuelLevel + 1 / 128f < getFuelAddedByGunPowder())
+		if (remainingFuel > getShotsPerGunpowder()) {
+			remainingFuel = getShotsPerGunpowder();
+			fuelLevel = 1.0f;
+			sendUpdate = true;
 			return;
-		if (inventory.getStackInSlot(4)
-				.isEmpty())
-			return;
-
-		inventory.getStackInSlot(4)
-				.shrink(1);
-		fuelLevel += getFuelAddedByGunPowder();
-		if (statusMsg.equals("noGunpowder")) {
-			if (blocksPlaced > 0)
-				state = State.RUNNING;
-			statusMsg = "ready";
 		}
-		sendUpdate = true;
+		if (remainingFuel <= 0) {
+			if (inventory.getStackInSlot(4).isEmpty())
+				return;
+
+			inventory.getStackInSlot(4).shrink(1);
+			remainingFuel += getShotsPerGunpowder();
+			fuelLevel = getShotsPerGunpowder() > 0 ? (float) remainingFuel / getShotsPerGunpowder() : 1.0f;
+			if (statusMsg.equals("noGunpowder")) {
+				if (blocksPlaced > 0)
+					state = State.RUNNING;
+				statusMsg = "ready";
+			}
+			sendUpdate = true;
+		}
 	}
 
 	public double getFuelAddedByGunPowder() {
-		return config().schematicannonGunpowderWorth.get() / 100f;
+		return 1.0;
 	}
 
 	protected void tickPaperPrinter() {

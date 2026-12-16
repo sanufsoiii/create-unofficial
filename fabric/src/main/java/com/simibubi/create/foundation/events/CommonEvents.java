@@ -32,6 +32,7 @@ import com.simibubi.create.content.equipment.zapper.ZapperItem;
 import com.simibubi.create.content.fluids.FluidBottleItemHook;
 import com.simibubi.create.content.fluids.FluidReactions;
 import com.simibubi.create.content.kinetics.belt.BeltHelper;
+import com.simibubi.create.content.kinetics.chainConveyor.ServerChainConveyorHandler;
 import com.simibubi.create.content.kinetics.crank.ValveHandleBlock;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
 import com.simibubi.create.content.kinetics.deployer.DeployerFakePlayer;
@@ -46,6 +47,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHa
 import com.simibubi.create.foundation.blockEntity.behaviour.edgeInteraction.EdgeInteractionHandler;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
+import com.simibubi.create.foundation.utility.TickBasedCache;
 import com.simibubi.create.foundation.utility.WorldAttached;
 import com.simibubi.create.infrastructure.command.AllCommands;
 
@@ -99,6 +101,8 @@ public class CommonEvents {
 		Create.LAGGER.tick();
 		ServerSpeedProvider.serverTick(server);
 		Create.RAILWAYS.sync.serverTick();
+		ServerChainConveyorHandler.tick();
+		TickBasedCache.tick();
 	}
 
 	public static void onChunkUnloaded(Level world, LevelChunk chunk) {
@@ -274,5 +278,7 @@ public class CommonEvents {
 		EntityEvents.PROJECTILE_IMPACT.register(BlazeBurnerHandler::onThrowableImpact);
 		EntityDataEvents.LOAD.register(ExtendoGripItem::addReachToJoiningPlayersHoldingExtendo);
 		PlayerBlockBreakEvents.BEFORE.register(SymmetryHandler::onBlockDestroyed);
+		com.simibubi.create.content.equipment.armor.CardboardArmorHandler.register();
+		com.simibubi.create.content.equipment.tool.CardboardSwordItem.register();
 	}
 }

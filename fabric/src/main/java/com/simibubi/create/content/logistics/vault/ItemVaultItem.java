@@ -5,6 +5,7 @@ import org.jetbrains.annotations.ApiStatus.Internal;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.fluids.tank.FluidTankItem;
+import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.VecHelper;
 
 import net.minecraft.core.BlockPos;
@@ -18,9 +19,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ItemVaultItem extends BlockItem {
@@ -49,13 +52,15 @@ public class ItemVaultItem extends BlockItem {
 		MinecraftServer minecraftserver = p_195943_2_.getServer();
 		if (minecraftserver == null)
 			return false;
-		CompoundTag nbt = p_195943_4_.get(DataComponents.BLOCK_ENTITY_DATA) == null 
-				? null : p_195943_4_.get(DataComponents.BLOCK_ENTITY_DATA).copyTag();
-		if (nbt != null) {
+		CustomData blockEntityData = p_195943_4_.get(DataComponents.BLOCK_ENTITY_DATA);
+		if (blockEntityData != null) {
+			CompoundTag nbt = blockEntityData.copyTag();
 			nbt.remove("Length");
 			nbt.remove("Size");
 			nbt.remove("Controller");
 			nbt.remove("LastKnownPos");
+			BlockEntity.addEntityType(nbt, ((IBE<?>) getBlock()).getBlockEntityType());
+			p_195943_4_.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(nbt));
 		}
 		return super.updateCustomBlockEntityTag(p_195943_1_, p_195943_2_, p_195943_3_, p_195943_4_, p_195943_5_);
 	}

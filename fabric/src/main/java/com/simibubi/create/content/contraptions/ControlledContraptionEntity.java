@@ -252,8 +252,10 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 
 		TransformStack.cast(matrixStack)
 			.nudge(getId())
-			.centre()
-			.rotate(angle, axis)
+			.centre();
+		if (axis != null)
+			TransformStack.cast(matrixStack).rotate(angle, axis);
+		TransformStack.cast(matrixStack)
 			.unCentre();
 	}
 }

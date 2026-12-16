@@ -40,6 +40,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public class BoilerData {
 
@@ -69,7 +70,22 @@ public class BoilerData {
 	private int minValue = 0;
 	private int maxValue = 0;
 
+	public boolean[] occludedDirections = new boolean[]{true, true, true, true};
+
 	public LerpedFloat gauge = LerpedFloat.linear();
+
+	public void updateOcclusion(FluidTankBlockEntity controller) {
+		if (controller.getLevel().isClientSide) {
+			if (this.attachedEngines + this.attachedWhistles != 0) {
+				for (Direction d : Iterate.horizontalDirections) {
+					AABB aabb = new AABB(controller.getBlockPos()).move(controller.width / 2.0F - 0.5F, 0.0, controller.width / 2.0F - 0.5F).deflate(0.625);
+					aabb = aabb.move(d.getStepX() * (controller.width / 2.0F + 0.25F), 0.0, d.getStepZ() * (controller.width / 2.0F + 0.25F));
+					aabb = aabb.inflate(Math.abs(d.getStepZ()) / 2.0F, 0.25, Math.abs(d.getStepX()) / 2.0F);
+					this.occludedDirections[d.get2DDataValue()] = !controller.getLevel().noCollision(aabb);
+				}
+			}
+		}
+	}
 
 	public void tick(FluidTankBlockEntity controller) {
 		if (!isActive())

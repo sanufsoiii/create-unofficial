@@ -262,6 +262,14 @@ public class CreateAssetPackFinder implements PreLaunchEntrypoint {
 				}
 			}
 
+			// Fallback: if requesting placement_indicator from create namespace
+			if (location.getNamespace().equals("create") && location.getPath().equals("textures/gui/placement_indicator.png")) {
+				byte[] data = PONDER_FILE_CACHE.get("assets/ponder/textures/gui/placement_indicator.png");
+				if (data != null) {
+					return () -> new ByteArrayInputStream(data);
+				}
+			}
+
 			// 2. If requesting create lang files, inject ponder UI translations
 			if (location.getNamespace().equals("create") && location.getPath().startsWith("lang/") && location.getPath().endsWith(".json")) {
 				IoSupplier<InputStream> originalSupplier = super.getResource(type, location);

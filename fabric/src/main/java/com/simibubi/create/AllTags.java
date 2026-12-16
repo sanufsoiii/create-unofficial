@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import static com.simibubi.create.AllTags.NameSpace.COMMON;
 import static com.simibubi.create.AllTags.NameSpace.FORGE;
 import static com.simibubi.create.AllTags.NameSpace.MOD;
 import static com.simibubi.create.AllTags.NameSpace.QUARK;
@@ -47,7 +48,7 @@ public class AllTags {
 
 	public enum NameSpace {
 
-		MOD(Create.ID, false, true), FORGE("c"), TIC("tconstruct"), QUARK("quark")
+		MOD(Create.ID, false, true), FORGE("c"), COMMON("c"), TIC("tconstruct"), QUARK("quark")
 
 		;
 
@@ -73,10 +74,10 @@ public class AllTags {
 		FAN_PROCESSING_CATALYSTS_HAUNTING(MOD, "fan_processing_catalysts/haunting"),
 		FAN_PROCESSING_CATALYSTS_SMOKING(MOD, "fan_processing_catalysts/smoking"),
 		FAN_PROCESSING_CATALYSTS_SPLASHING(MOD, "fan_processing_catalysts/splashing"), FAN_TRANSPARENT, GIRDABLE_TRACKS,
-		MOVABLE_EMPTY_COLLIDER, NON_MOVABLE, ORE_OVERRIDE_STONE, PASSIVE_BOILER_HEATERS, SAFE_NBT, SEATS, TOOLBOXES,
+		MOVABLE_EMPTY_COLLIDER, NON_MOVABLE, NON_BREAKABLE, ORE_OVERRIDE_STONE, PASSIVE_BOILER_HEATERS, SAFE_NBT, SEATS, TOOLBOXES,
 		TRACKS, TREE_ATTACHMENTS, VALVE_HANDLES, WINDMILL_SAILS, WRENCH_PICKUP,
 
-		RELOCATION_NOT_SUPPORTED(FORGE), WG_STONE(FORGE),
+		RELOCATION_NOT_SUPPORTED(FORGE), WG_STONE(FORGE), CARDBOARD_STORAGE_BLOCKS(FORGE, "storage_blocks/cardboard"),
 
 		SLIMY_LOGS(TIC), NON_DOUBLE_DOOR(QUARK),
 
@@ -131,9 +132,12 @@ public class AllTags {
 		BLAZE_BURNER_FUEL_SPECIAL(MOD, "blaze_burner_fuel/special"), CASING, CONTRAPTION_CONTROLLED, CREATE_INGOTS,
 		CRUSHED_RAW_MATERIALS, DEPLOYABLE_DRINK, MODDED_STRIPPED_LOGS, MODDED_STRIPPED_WOOD, PRESSURIZED_AIR_SOURCES,
 		SANDPAPER, SEATS, SLEEPERS, TOOLBOXES, UPRIGHT_ON_BELT, VALVE_HANDLES, VANILLA_STRIPPED_LOGS,
-		VANILLA_STRIPPED_WOOD,
+		VANILLA_STRIPPED_WOOD, PACKAGES, CHAIN_RIDEABLE,
 
-		STRIPPED_LOGS(FORGE), STRIPPED_WOOD(FORGE), PLATES(FORGE), WRENCH(FORGE, "tools/wrenches")
+		STRIPPED_LOGS(FORGE), STRIPPED_WOOD(FORGE), PLATES(FORGE), WRENCH(FORGE, "tools/wrenches"),
+		CARDBOARD_PLATES(FORGE, "plates/cardboard"), CARDBOARD_STORAGE_BLOCKS(FORGE, "storage_blocks/cardboard"),
+		CHOCOLATE_BUCKETS(COMMON, "buckets/chocolate"), HONEY_BUCKETS(COMMON, "buckets/honey"),
+		FOODS_CHOCOLATE(COMMON, "foods/chocolate"), DRINKS_TEA(COMMON, "drinks/tea")
 
 		;
 

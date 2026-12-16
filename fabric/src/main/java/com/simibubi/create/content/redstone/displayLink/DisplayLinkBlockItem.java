@@ -106,9 +106,10 @@ public class DisplayLinkBlockItem extends BlockItem implements BlockUseBypassing
 			return useOn;
 
 		ItemStack itemInHand = player.getItemInHand(pContext.getHand());
-		if (!itemInHand.isEmpty())
-			itemInHand.applyComponents(DataComponentMap.EMPTY);
-			//itemInHand.setTag(null);
+		if (!itemInHand.isEmpty()) {
+			itemInHand.remove(AllDataComponents.DISPLAY_LINK_POS);
+			itemInHand.remove(DataComponents.BLOCK_ENTITY_DATA);
+		}
 		player.displayClientMessage(Lang.translateDirect("display_link.success")
 			.withStyle(ChatFormatting.GREEN), true);
 		return useOn;

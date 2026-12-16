@@ -68,4 +68,8 @@ public abstract class DisplayTarget extends DisplayBehaviour {
 		return false;
 	}
 
+	public boolean requiresComponentSanitization() {
+		return false;
+	}
+
 }

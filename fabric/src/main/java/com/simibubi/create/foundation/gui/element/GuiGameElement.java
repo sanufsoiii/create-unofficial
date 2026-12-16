@@ -188,18 +188,9 @@ public class GuiGameElement {
 		protected void renderModel(BlockRenderDispatcher blockRenderer, MultiBufferSource.BufferSource buffer,
 				RenderType renderType, VertexConsumer vb, PoseStack ms) {
 			int color = Minecraft.getInstance().getBlockColors().getColor(blockState, null, null, 0);
-//			Color rgb = new Color(color == -1 ? this.color : color);
-//			blockRenderer.getModelRenderer()
-//				.renderModel(ms.last(), vb, blockState, blockModel, rgb.getRedAsFloat(), rgb.getGreenAsFloat(), rgb.getBlueAsFloat(),
-//					LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 			BakedModel model = blockModel;
 			if (model == null) {
-				// Some model loaders in large packs return no model at all. Rendering the missing
-				// model is much better than crashing the whole screen.
 				model = Minecraft.getInstance().getModelManager().getMissingModel();
-				if (model == null) {
-					return;
-				}
 			}
 			model = DefaultLayerFilteringBakedModel.wrap(model);
 			if (color == -1) {
@@ -208,8 +199,11 @@ public class GuiGameElement {
 			if (color != -1) {
 				model = FixedColorTintingBakedModel.wrap(model, color);
 			}
-			blockRenderer.getModelRenderer().tesselateBlock(VirtualEmptyBlockGetter.FULL_BRIGHT, model, blockState,
-					BlockPos.ZERO, ms, vb, false, RandomSource.create(), 42L, OverlayTexture.NO_OVERLAY);
+			float r = color == -1 ? 1.0F : (color >> 16 & 0xFF) / 255.0F;
+			float g = color == -1 ? 1.0F : (color >> 8 & 0xFF) / 255.0F;
+			float b = color == -1 ? 1.0F : (color & 0xFF) / 255.0F;
+			blockRenderer.getModelRenderer().renderModel(ms.last(), vb, blockState, model, r, g, b,
+					LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 			buffer.endBatch();
 		}
 

@@ -6,6 +6,8 @@ import com.simibubi.create.content.equipment.toolbox.ToolboxHandlerClient;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerClientHandler;
 import com.simibubi.create.content.trains.TrainHUD;
 import com.simibubi.create.content.trains.entity.TrainRelocator;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionHandler;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorInteractionHandler;
 import com.simibubi.create.content.trains.track.CurvedTrackInteraction;
 
 import io.github.fabricators_of_create.porting_lib_ufo.event.client.InteractEvents;
@@ -62,10 +64,17 @@ public class InputEvents {
 			return InteractionResult.SUCCESS;
 		}
 
+		if (ChainConveyorConnectionHandler.onRightClick()) {
+			return InteractionResult.SUCCESS;
+		}
 
 		boolean glueCancelled = CreateClient.GLUE_HANDLER.onMouseInput(false);
 		LinkedControllerClientHandler.deactivateInLectern();
 		boolean relocatorCancelled = TrainRelocator.onClicked();
+
+		if (ChainConveyorInteractionHandler.onUse()) {
+			return InteractionResult.SUCCESS;
+		}
 
 		return glueCancelled || relocatorCancelled
 				? InteractionResult.SUCCESS

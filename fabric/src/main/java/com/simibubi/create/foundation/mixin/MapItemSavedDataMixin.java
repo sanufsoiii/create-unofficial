@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -93,7 +94,7 @@ public class MapItemSavedDataMixin implements StationMapData {
 		byte localXByte = (byte) (int) (localX * 2.0F + 0.5F);
 		byte localZByte = (byte) (int) (localZ * 2.0F + 0.5F);
 
-		MapDecoration decoration = new StationMarker.Decoration(localXByte, localZByte, marker.getName());
+		MapDecoration decoration = StationMarker.createStationDecoration(localXByte, localZByte, Optional.ofNullable(marker.getName()));
 		MapDecoration oldDecoration = decorations.put(marker.getId(), decoration);
 		if (!decoration.equals(oldDecoration)) {
 			if (oldDecoration != null && oldDecoration.type().value().trackCount()) {

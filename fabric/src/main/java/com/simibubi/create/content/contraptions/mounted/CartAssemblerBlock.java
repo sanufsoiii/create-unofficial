@@ -72,6 +72,7 @@ public class CartAssemblerBlock extends BaseRailBlock
 		EnumProperty.create("shape", RailShape.class, RailShape.EAST_WEST, RailShape.NORTH_SOUTH);
 	public static final Property<CartAssembleRailType> RAIL_TYPE =
 		EnumProperty.create("rail_type", CartAssembleRailType.class);
+	public static final MapCodec<CartAssemblerBlock> CODEC = simpleCodec(CartAssemblerBlock::new);
 
 	public CartAssemblerBlock(Properties properties) {
 		super(true, properties);
@@ -374,7 +375,6 @@ public class CartAssemblerBlock extends BaseRailBlock
 
 	@Override
 	protected MapCodec<? extends BaseRailBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 }

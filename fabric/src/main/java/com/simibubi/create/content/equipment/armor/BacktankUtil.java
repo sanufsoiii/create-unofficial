@@ -66,9 +66,7 @@ public class BacktankUtil {
 	}
 
 	public static int getAir(ItemStack backtank) {
-		return backtank.has(AllDataComponents.AIR_TANK) ? backtank.get(AllDataComponents.AIR_TANK) : 0;
-		//CompoundTag tag = backtank.getOrCreateTag();
-		//return Math.min(tag.getFloat("Air"), maxAir(backtank));
+		return Math.min(backtank.getOrDefault(AllDataComponents.AIR_TANK, 0), maxAir(backtank));
 	}
 
 	public static void consumeAir(LivingEntity entity, ItemStack backtank, int i) {
@@ -127,8 +125,8 @@ public class BacktankUtil {
 		List<ItemStack> backtanks = getAllWithAir(entity);
 		if (backtanks.isEmpty())
 			return false;
-		float cost = ((float) maxAirWithoutEnchants()) / usesPerTank;
-		consumeAir(entity, backtanks.get(0), (int)cost);
+		int cost = Math.max(maxAirWithoutEnchants() / usesPerTank, 1);
+		consumeAir(entity, backtanks.get(0), cost);
 		return true;
 	}
 

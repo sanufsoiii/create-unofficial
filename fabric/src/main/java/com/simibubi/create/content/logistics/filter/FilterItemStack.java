@@ -131,7 +131,7 @@ public class FilterItemStack {
 					containedItems.add(FilterItemStack.of(stackInSlot));
 			}
 
-			shouldRespectNBT = !defaults ? false
+			shouldRespectNBT = defaults ? false
 				: filter.get(AllDataComponents.FILTER_DATA)
 					.getBoolean("RespectNBT");
 			isBlacklist = defaults ? false
@@ -141,8 +141,6 @@ public class FilterItemStack {
 
 		@Override
 		public boolean test(Level world, ItemStack stack, boolean matchNBT) {
-			if (containedItems.isEmpty())
-				return super.test(world, stack, matchNBT);
 			for (FilterItemStack filterItemStack : containedItems)
 				if (filterItemStack.test(world, stack, shouldRespectNBT))
 					return !isBlacklist;

@@ -18,6 +18,8 @@ public abstract class ConfigBase {
 	protected List<ConfigBase> children;
 
 	public void registerAll(final ModConfigSpec.Builder builder) {
+		if (allValues == null)
+			return;
 		for (CValue<?, ?> cValue : allValues)
 			cValue.register(builder);
 	}

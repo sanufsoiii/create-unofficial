@@ -38,11 +38,13 @@ public class SimpleNetworkingClient implements ClientModInitializer {
 
 		@Override
 		public void receive(SimplePayloadS2C payload, ClientPlayNetworking.Context context) {
+			if (!SimpleNetworking.channels.containsKey(payload.chanel)) {
+				Create.LOGGER.error("Invalid channel name in SimpleNetworking: {}; channels: {}", payload.chanel, SimpleNetworking.channels);
+				return;
+			}
 			RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), Create.getRegistryAccess());
 			buf.writeBytes(payload.data);
 			buf.readerIndex(0);
-			if(!SimpleNetworking.channels.containsKey(payload.chanel)) 
-				throw new IllegalStateException("Invalid channel name in SimpleNetworking: "+payload.chanel+"; channels: "+SimpleNetworking.channels);
 			SimpleNetworking.channels.get(payload.chanel).receiveS2C(buf, context);
 		}
 	}

@@ -194,6 +194,78 @@ public class MountedStorage {
 		return tag;
 	}
 
+	public CompoundTag serializeModern() {
+		if (!valid)
+			return null;
+		CompoundTag storage = new CompoundTag();
+		if (handler instanceof BottomlessItemHandler) {
+			storage.putString("type", "create:creative_crate");
+			ItemStack stack = handler.getStackInSlot(0);
+			storage.put("value", stack.saveOptional(Create.getRegistryAccess()));
+			return storage;
+		}
+
+		if (noFuel) {
+			storage.putString("type", "create:vault");
+		} else {
+			storage.putString("type", "create:simple");
+		}
+
+		CompoundTag value = new CompoundTag();
+		value.putInt("size", handler.getSlotCount());
+		CompoundTag items = new CompoundTag();
+		for (int i = 0; i < handler.getSlotCount(); i++) {
+			ItemStack stack = handler.getStackInSlot(i);
+			if (!stack.isEmpty()) {
+				items.put(String.valueOf(i), stack.saveOptional(Create.getRegistryAccess()));
+			}
+		}
+		value.put("items", items);
+		storage.put("value", value);
+		return storage;
+	}
+
+	public static MountedStorage deserializeModern(CompoundTag storageTag) {
+		MountedStorage storage = new MountedStorage(null);
+		if (storageTag == null)
+			return storage;
+
+		String type = storageTag.getString("type");
+		if ("create:creative_crate".equals(type)) {
+			CompoundTag value = storageTag.getCompound("value");
+			ItemStack providedStack = ItemStack.parseOptional(Create.getRegistryAccess(), value);
+			storage.handler = new BottomlessItemHandler(() -> providedStack);
+			storage.valid = true;
+			storage.noFuel = false;
+			return storage;
+		}
+
+		CompoundTag value = storageTag.getCompound("value");
+		int size = value.contains("size") ? value.getInt("size") : 0;
+		CompoundTag items = value.getCompound("items");
+		int maxSlot = size;
+		for (String key : items.getAllKeys()) {
+			try {
+				int s = Integer.parseInt(key);
+				if (s + 1 > maxSlot) maxSlot = s + 1;
+			} catch (NumberFormatException ignored) {}
+		}
+
+		storage.handler = new ItemStackHandler(Math.max(size, maxSlot));
+		for (String key : items.getAllKeys()) {
+			try {
+				int slot = Integer.parseInt(key);
+				CompoundTag itemTag = items.getCompound(key);
+				ItemStack stack = ItemStack.parseOptional(Create.getRegistryAccess(), itemTag);
+				storage.handler.setStackInSlot(slot, stack);
+			} catch (NumberFormatException ignored) {}
+		}
+
+		storage.valid = true;
+		storage.noFuel = "create:vault".equals(type);
+		return storage;
+	}
+
 	public static MountedStorage deserialize(CompoundTag nbt) {
 		MountedStorage storage = new MountedStorage(null);
 		storage.handler = new ItemStackHandler();

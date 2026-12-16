@@ -120,7 +120,7 @@ public class Loader {
 	public static class ResourceReloadListener implements ResourceManagerReloadListener, IdentifiableResourceReloadListener {
 		public static final ResourceReloadListener INSTANCE = new ResourceReloadListener();
 
-		public static final ResourceLocation ID = Flywheel.rl("loaders");
+		public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("create_flywheel", "loaders");
 		public static final List<ResourceLocation> DEPENDENCIES = List.of(ResourceReloadListenerKeys.TEXTURES, ResourceReloadListenerKeys.MODELS);
 
 		private final List<Consumer<ResourceManager>> callbacks = new ArrayList<>();

@@ -2,12 +2,12 @@
   "type": "create:filling",
   "ingredients": [
     {
+      "item": "minecraft:dirt"
+    },
+    {
       "amount": 40500,
       "components": {},
       "fluid": "minecraft:water"
-    },
-    {
-      "item": "minecraft:dirt"
     }
   ],
   "results": [

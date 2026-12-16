@@ -55,7 +55,8 @@ public class PotionFluid extends VirtualFluid {
 		PotionContents potions = fs.getOrCreateComponent(DataComponents.POTION_CONTENTS, 
 				new PotionContents(Optional.empty(), Optional.empty(), new ArrayList()));
 		for (MobEffectInstance effectinstance : customEffects)
-			potions.withEffectAdded(effectinstance);
+			potions = potions.withEffectAdded(effectinstance);
+		fs.set(DataComponents.POTION_CONTENTS, potions);
 		return new FluidStack(fs.getFluid(), fs.getAmount(), (PatchedDataComponentMap)fs.getComponents());
 	}
 

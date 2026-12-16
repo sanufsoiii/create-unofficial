@@ -7,6 +7,14 @@
     "item": "create:crushed_raw_nickel"
   },
   "result": {
-    "id": "minecraft:dirt"
-  }
+    "id": "thermal:nickel_ingot"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "thermal"
+      ]
+    }
+  ]
 }

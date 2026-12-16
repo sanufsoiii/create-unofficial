@@ -55,6 +55,8 @@ public class CreativeFluidTankBlockEntity extends FluidTankBlockEntity {
 
 		@Override
 		public long extract(FluidVariant extractedVariant, long maxAmount, TransactionContext transaction) {
+			if (getFluid().isEmpty() || !extractedVariant.equals(getFluid().getType()))
+				return 0;
 			return maxAmount;
 		}
 	}

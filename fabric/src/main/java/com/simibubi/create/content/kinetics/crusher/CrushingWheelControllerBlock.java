@@ -211,10 +211,11 @@ public class CrushingWheelControllerBlock extends DirectionalBlock implements IB
 		return false;
 	}
 
+	public static final MapCodec<CrushingWheelControllerBlock> CODEC = simpleCodec(CrushingWheelControllerBlock::new);
+
 	@Override
 	protected MapCodec<? extends DirectionalBlock> codec() {
-		// TODO Auto-generated method stub
-		return null;
+		return CODEC;
 	}
 
 }

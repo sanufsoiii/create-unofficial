@@ -54,6 +54,7 @@ import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
 import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
 import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
+import com.simibubi.create.content.decoration.CardboardBlock;
 import com.simibubi.create.content.decoration.MetalLadderBlock;
 import com.simibubi.create.content.decoration.MetalScaffoldingBlock;
 import com.simibubi.create.content.decoration.TrainTrapdoorBlock;
@@ -106,6 +107,7 @@ import com.simibubi.create.content.kinetics.BlockStressDefaults;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.belt.BeltGenerator;
 import com.simibubi.create.content.kinetics.belt.BeltModel;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlock;
 import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
 import com.simibubi.create.content.kinetics.chainDrive.ChainDriveGenerator;
 import com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock;
@@ -309,6 +311,8 @@ import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.item.Items;
+import com.simibubi.create.foundation.mixin.accessor.BlockLootSubProviderAccessor;
 
 public class AllBlocks {
 
@@ -516,6 +520,18 @@ public class AllBlocks {
 		.onRegister(assignDataBehaviour(new ItemNameDisplaySource(), "combine_item_names"))
 		.onRegister(CreateRegistrate.blockModel(() -> BeltModel::new))
 		.register();
+
+	public static final BlockEntry<ChainConveyorBlock> CHAIN_CONVEYOR =
+		REGISTRATE.block("chain_conveyor", ChainConveyorBlock::new)
+			.initialProperties(SharedProperties::stone)
+			.properties(p -> p.noOcclusion()
+				.mapColor(MapColor.PODZOL))
+			.transform(axeOrPickaxe())
+			.transform(BlockStressDefaults.setImpact(1.0))
+			.blockstate((c, p) -> p.simpleBlock(c.getEntry(), AssetLookup.partialBaseModel(c, p)))
+			.item()
+			.transform(customItemModel())
+			.register();
 
 	public static final BlockEntry<CreativeMotorBlock> CREATIVE_MOTOR =
 		REGISTRATE.block("creative_motor", CreativeMotorBlock::new)
@@ -2268,6 +2284,11 @@ public class AllBlocks {
 		.simpleItem()
 		.register();
 
+	public static final BlockEntry<Block> WEATHERED_IRON_BLOCK = REGISTRATE.block("weathered_iron_block", Block::new)
+		.transform(BuilderTransformers.palettesIronBlock())
+		.lang("Block of Weathered Iron")
+		.register();
+
 	public static final BlockEntry<Block> BRASS_BLOCK = REGISTRATE.block("brass_block", Block::new)
 			.initialProperties(() -> Blocks.IRON_BLOCK)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).requiresCorrectToolForDrops())
@@ -2336,6 +2357,44 @@ public class AllBlocks {
 			.recipe((c, p) -> p.stonecutting(DataIngredient.items(AllItems.POLISHED_ROSE_QUARTZ.get()),
 				RecipeCategory.BUILDING_BLOCKS, c::get, 2))
 			.simpleItem()
+			.register();
+
+	public static final BlockEntry<CardboardBlock> CARDBOARD_BLOCK =
+		REGISTRATE.block("cardboard_block", CardboardBlock::new)
+			.initialProperties(() -> Blocks.MUSHROOM_STEM)
+			.properties(p -> p.mapColor(MapColor.COLOR_BROWN)
+				.sound(SoundType.CHISELED_BOOKSHELF)
+				.ignitedByLava())
+			.transform(axeOnly())
+			.blockstate(BlockStateGen.horizontalAxisBlockProvider(false))
+			.tag(AllBlockTags.CARDBOARD_STORAGE_BLOCKS.tag)
+			.item()
+			.tag(AllItemTags.CARDBOARD_STORAGE_BLOCKS.tag)
+			.build()
+			.lang("Block of Cardboard")
+			.register();
+
+	public static final BlockEntry<CardboardBlock> BOUND_CARDBOARD_BLOCK =
+		REGISTRATE.block("bound_cardboard_block", CardboardBlock::new)
+			.initialProperties(() -> Blocks.MUSHROOM_STEM)
+			.properties(p -> p.mapColor(MapColor.COLOR_BROWN)
+				.sound(SoundType.CHISELED_BOOKSHELF)
+				.ignitedByLava())
+			.transform(axeOnly())
+			.blockstate(BlockStateGen.horizontalAxisBlockProvider(false))
+			.loot((r, b) -> r.add(b, LootTable.lootTable()
+				.withPool(LootPool.lootPool()
+					.setRolls(ConstantValue.exactly(1.0F))
+					.add(LootItem.lootTableItem(b)
+						.when(((BlockLootSubProviderAccessor) r).create$hasSilkTouch())
+						.otherwise(r.applyExplosionCondition(b, LootItem.lootTableItem(Items.STRING)))))
+				.withPool(r.applyExplosionCondition(b, LootPool.lootPool()
+					.setRolls(ConstantValue.exactly(1.0F))
+					.add(LootItem.lootTableItem(CARDBOARD_BLOCK.asItem()))
+					.when(((BlockLootSubProviderAccessor) r).create$hasSilkTouch().invert())))))
+			.item()
+			.build()
+			.lang("Bound Block of Cardboard")
 			.register();
 
 	public static final CopperBlockSet COPPER_SHINGLES = new CopperBlockSet(REGISTRATE, "copper_shingles",

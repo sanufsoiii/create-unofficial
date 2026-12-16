@@ -32,14 +32,14 @@ public class BlockModelDeserializerMixin {
 		if (modelJson.has("render_material")) {
 			JsonObject materialObj = GsonHelper.getAsJsonObject(modelJson, "render_material");
 			RenderMaterial material = PortingLibModelLoadingRegistry.GSON.fromJson(materialObj, RenderMaterial.class);
-			((BlockModelExtensions) model).port_lib$setRenderMaterial(material);
+			((BlockModelExtensions) model).port_lib_ufo$setRenderMaterial(material);
 		} else if (modelJson.has("render_type")) {
 			Renderer renderer = RendererAccess.INSTANCE.getRenderer();
 			if (renderer != null) {
 				String typeName = GsonHelper.getAsString(modelJson, "render_type");
 				BlendMode blendMode = BlendMode.fromRenderLayer(RenderTypeUtil.get(ResourceLocation.parse(typeName)));
 				RenderMaterial material = renderer.materialFinder().blendMode(blendMode).find();
-				((BlockModelExtensions) model).port_lib$setRenderMaterial(material);
+				((BlockModelExtensions) model).port_lib_ufo$setRenderMaterial(material);
 			}
 		}
 

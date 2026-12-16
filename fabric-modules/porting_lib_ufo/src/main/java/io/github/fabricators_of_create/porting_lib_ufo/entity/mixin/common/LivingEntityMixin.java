@@ -6,6 +6,8 @@ import java.util.Collection;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
@@ -160,10 +162,13 @@ public abstract class LivingEntityMixin extends Entity implements EntityExtensio
 		new LivingEntityEvents.LivingJumpEvent((LivingEntity) (Object) this).sendEvent();
 	}
 
-	@Inject(method = "completeUsingItem", at = @At(value = "INVOKE", shift = At.Shift.BY, by = 2, target = "Lnet/minecraft/world/item/ItemStack;finishUsingItem(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/item/ItemStack;"), locals = LocalCapture.CAPTURE_FAILHARD)
-	public void port_lib$onFinishUsing(CallbackInfo ci, InteractionHand hand, ItemStack result) {
+	@WrapOperation(method = "completeUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;finishUsingItem(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/item/ItemStack;"))
+	public ItemStack port_lib$onFinishUsing(ItemStack stack, Level level, LivingEntity entity, Operation<ItemStack> original) {
+		ItemStack copy = stack.copy();
+		ItemStack result = original.call(stack, level, entity);
 		LivingEntityUseItemEvents.LIVING_USE_ITEM_FINISH.invoker().onUseItem((LivingEntity) (Object) this,
-				this.getUseItem().copy(), getUseItemRemainingTicks(), result);
+				copy, getUseItemRemainingTicks(), result);
+		return result;
 	}
 
 	@Inject(method = "hurt", at = @At("HEAD"), cancellable = true)

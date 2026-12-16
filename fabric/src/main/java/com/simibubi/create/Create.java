@@ -47,8 +47,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -102,6 +103,7 @@ public class Create implements ModInitializer {
 		LOGGER.info(">>> INITIALIZING CREATE MOD ON FABRIC 1.21.1 <<<");
 		com.simibubi.create.foundation.resources.CreateAssetPackFinder.init();
 		AllDataComponents.register();
+		AllMapDecorationTypes.register();
 
 		AllSoundEvents.prepare();
 		AllTags.init();
@@ -159,6 +161,7 @@ public class Create implements ModInitializer {
 		//AllPackets.getChannel().initServerListener();
 		FabricPonderProcessing.init();
 		AllBiomeModifiers.bootstrap(); // moved out of datagen
+		AllEntityTypes.registerAttributes();
 	}
 
 	public static void init() {
@@ -171,6 +174,17 @@ public class Create implements ModInitializer {
 			BuiltinPotatoProjectileTypes.register();
 			BoilerHeaters.registerDefaults();
 			AllFluids.registerFluidInteractions();
+
+			FlammableBlockRegistry.getDefaultInstance().add(AllBlocks.CARDBOARD_BLOCK.get(), 20, 100);
+			FlammableBlockRegistry.getDefaultInstance().add(AllBlocks.BOUND_CARDBOARD_BLOCK.get(), 20, 100);
+
+			FuelRegistry.INSTANCE.add(AllBlocks.CARDBOARD_BLOCK.get(), 4000);
+			FuelRegistry.INSTANCE.add(AllBlocks.BOUND_CARDBOARD_BLOCK.get(), 4000);
+			FuelRegistry.INSTANCE.add(AllItems.CARDBOARD_SWORD.get(), 1000);
+			FuelRegistry.INSTANCE.add(AllItems.CARDBOARD_HELMET.get(), 1000);
+			FuelRegistry.INSTANCE.add(AllItems.CARDBOARD_CHESTPLATE.get(), 1000);
+			FuelRegistry.INSTANCE.add(AllItems.CARDBOARD_LEGGINGS.get(), 1000);
+			FuelRegistry.INSTANCE.add(AllItems.CARDBOARD_BOOTS.get(), 1000);
 //		--
 			// fabric: registration not done yet, do it later
 			ServerLifecycleEvents.SERVER_STARTING.register(server -> {
@@ -189,29 +203,26 @@ public class Create implements ModInitializer {
 		return ResourceLocation.fromNamespaceAndPath(ID, path);
 	}
 	
+	public static java.util.function.Supplier<PotionBrewing> CLIENT_POTION_BREWING = null;
+	public static java.util.function.Supplier<RegistryAccess> CLIENT_REGISTRY_ACCESS = null;
+
 	public static PotionBrewing getPotionBrewing() {
-		if(FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-			return Minecraft.getInstance().level.potionBrewing();
-		}else {
-			return brewing;
+		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT && CLIENT_POTION_BREWING != null) {
+			PotionBrewing pb = CLIENT_POTION_BREWING.get();
+			if (pb != null) return pb;
 		}
+		return brewing;
 	}
 	
 	public static HolderLookup.Provider provFromDatagen;
 	
 	public static RegistryAccess getRegistryAccess() {
 		RegistryAccess access = null;
-		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-			if (Minecraft.getInstance().level != null) {
-				access = Minecraft.getInstance().level.registryAccess();
-			}
+		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT && CLIENT_REGISTRY_ACCESS != null) {
+			access = CLIENT_REGISTRY_ACCESS.get();
 		}
-		if (access == null) {
-			if (serverLevel != null) {
-				access = serverLevel.registryAccess();
-			} else if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT && Minecraft.getInstance().level != null) {
-				access = Minecraft.getInstance().level.registryAccess();
-			}
+		if (access == null && serverLevel != null) {
+			access = serverLevel.registryAccess();
 		}
 		if (access == null)
 			throw new IllegalStateException("getRegistryAccess failed!");
